@@ -8,8 +8,12 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='partner_id']" position="after">
                 <!-- Drivers / Helpers: sasa ni sehemu ya kuandika jina huru (Char) bila kujisave kwenye database -->
-                <field name="driver_ids" widget="many2many_tags" domain="[('is_external', '=', False)]" options="{'no_create_edit': True}" readonly="state not in ['draft', 'sent']"/>
-                <field name="sale_helper_ids" widget="many2many_tags" domain="[('is_external', '=', False)]" options="{'no_create_edit': True}" readonly="state not in ['draft', 'sent']"/>
+                <field name="driver_ids" widget="many2many_tags"
+                       domain="[('is_external', '=', False), ('company_id', 'in', [company_id, False])]"
+                       options="{'no_create_edit': True}" readonly="state not in ['draft', 'sent']"/>
+                <field name="sale_helper_ids" widget="many2many_tags"
+                       domain="[('is_external', '=', False), ('company_id', 'in', [company_id, False])]"
+                       options="{'no_create_edit': True}" readonly="state not in ['draft', 'sent']"/>
                 <!-- Car: selection only, no creating from the order -->
                 <field name="car_id" options="{'no_create': True, 'no_quick_create': True, 'no_create_edit': True}" readonly="state not in ['draft', 'sent']"/>
                 <field name="region_id" readonly="state not in ['draft', 'sent']"/>
@@ -146,7 +150,31 @@
                 <field name="name"/>
                 <field name="phone"/>
                 <field name="employee_id"/>
+                <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
             </list>
+        </field>
+    </record>
+
+    <record id="view_sale_helper_form" model="ir.ui.view">
+        <field name="name">sale.helper.form</field>
+        <field name="model">sale.helper</field>
+        <field name="arch" type="xml">
+            <form string="Helper">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="phone"/>
+                            <field name="employee_id"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="active"/>
+                            <field name="is_external"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
         </field>
     </record>
 

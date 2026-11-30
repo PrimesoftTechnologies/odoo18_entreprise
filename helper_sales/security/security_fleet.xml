@@ -5,10 +5,16 @@
         <field name="implied_ids" eval="[(4, ref('fleet.fleet_group_manager'))]"/>
     </record>
 
-    <!-- Multi-company isolation for sale.driver -->
+    <!-- Multi-company isolation for sale.driver and sale.helper -->
     <record id="sale_driver_comp_rule" model="ir.rule">
         <field name="name">Driver multi-company rule</field>
         <field name="model_id" ref="model_sale_driver"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="sale_helper_comp_rule" model="ir.rule">
+        <field name="name">Helper multi-company rule</field>
+        <field name="model_id" ref="model_sale_helper"/>
         <field name="domain_force">[('company_id', 'in', company_ids)]</field>
     </record>
 

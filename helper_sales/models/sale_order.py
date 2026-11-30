@@ -65,19 +65,38 @@ class SaleHelper(models.Model):
     _name = 'sale.helper'
     _description = 'Helper'
     _order = 'name'
+    _check_company_auto = True
 
     name = fields.Char(string='Helper Name', required=True)
     phone = fields.Char(string='Phone')
-    employee_id = fields.Many2one('hr.employee', string='Employee (optional)')
+    employee_id = fields.Many2one(
+        'hr.employee',
+        string='Employee (optional)',
+        check_company=True,
+    )
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        default=lambda self: self.env.company,
+        index=True,
+        required=True,
+    )
     active = fields.Boolean(default=True)
     is_external = fields.Boolean(
         string='External', default=False, copy=False,
         help="Typed on an order for someone who is not in the list. External names are not shown in the list.")
 
+    @api.onchange('employee_id')
+    def _onchange_employee_id(self):
+        for helper in self:
+            if helper.employee_id and helper.employee_id.company_id:
+                helper.company_id = helper.employee_id.company_id
+
     @api.model
     def name_create(self, name):
         # A name typed on an order is kept for that order only, it is NOT added to the selectable list
-        record = self.create({'name': name, 'is_external': True})
+        company_id = self.env.context.get('default_company_id') or self.env.company.id
+        record = self.create({'name': name, 'is_external': True, 'company_id': company_id})
         return record.id, record.display_name
 
 
