@@ -19,12 +19,21 @@ class AccountAccount(models.Model):
                 account._link_analytic_account()
         return accounts
 
+    def _get_ledger_analytic_plan(self):
+        """Return the analytic plan used for ledger analytic accounts (create it if missing)."""
+        Plan = self.env['account.analytic.plan'].sudo()
+        plan = Plan.search([('name', '=', 'Ledgers')], limit=1)
+        if not plan:
+            plan = Plan.create({'name': 'Ledgers'})
+        return plan
+
     def _link_analytic_account(self):
         self.ensure_one()
         code = self.code or ''
         vals = {
             'name': ('%s %s' % (code, self.name)).strip(),
             'code': code or False,
+            'plan_id': self._get_ledger_analytic_plan().id,  # required in Odoo 18
         }
         companies = self.company_ids if 'company_ids' in self._fields else self.company_id
         if len(companies) == 1:
