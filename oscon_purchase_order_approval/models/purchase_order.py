@@ -9,12 +9,13 @@ TODO = 'mail.mail_activity_data_todo'
 LOCKED_FIELDS = {
     'partner_id', 'partner_ref', 'currency_id', 'date_order', 'date_planned',
     'payment_term_id', 'fiscal_position_id', 'picking_type_id', 'notes', 'origin',
-    'user_id', 'incoterm_id', 'incoterm_location', 'order_line', 'dest_address_id',
+    'user_id', 'approver_ids', 'incoterm_id', 'incoterm_location', 'order_line', 'dest_address_id',
     'company_id', 'priority', 'receipt_reminder_email', 'reminder_date_before_receipt',
 }
 # fields that stay editable in the form (our own approval information)
 FORM_SKIP_READONLY = {
-    'approval_state', 'approval_line_ids', 'approver_ids', 'approval_mode',
+    'approval_state', 'approval_line_ids', 'company_approver_ids',
+    'approved_by_ids', 'pending_approver_ids', 'approval_mode',
     'submitted_by_id', 'rejected_by_id', 'rejection_reason', 'oscon_locked',
     'oscon_status', 'can_approve', 'can_submit', 'can_reset_approval',
 }
@@ -31,7 +32,16 @@ class PurchaseOrder(models.Model):
         string='Approval Status', default='draft', copy=False,
         tracking=True, readonly=True)
     approver_ids = fields.Many2many(
-        'res.users', compute='_compute_approver_ids', string='Approver')
+        'res.users', 'oscon_po_order_approver_rel', 'order_id', 'user_id',
+        string='Approver', copy=False,
+        help='Choose who must approve this order, among the approvers '
+             'configured in Purchase settings.')
+    company_approver_ids = fields.Many2many(
+        related='company_id.oscon_po_approver_ids', string='Configured Approvers')
+    approved_by_ids = fields.Many2many(
+        'res.users', compute='_compute_approval_progress', string='Approved By')
+    pending_approver_ids = fields.Many2many(
+        'res.users', compute='_compute_approval_progress', string='Waiting For')
     approval_mode = fields.Selection(
         [('all', 'All approvers must approve'),
          ('any', 'Any one approver is enough')],
@@ -61,14 +71,25 @@ class PurchaseOrder(models.Model):
          ('cancel', 'Cancelled')],
         string='Status', compute='_compute_oscon_status', store=True)
 
-    @api.depends('company_id.oscon_po_approver_ids', 'approval_line_ids.user_id')
-    def _compute_approver_ids(self):
-        # once submitted show the people who were actually asked to approve,
-        # before that show the approvers configured in Purchase settings
+    @api.depends('approval_state', 'approval_line_ids.state',
+                 'approval_line_ids.user_id')
+    def _compute_approval_progress(self):
         for order in self:
-            order.approver_ids = (
-                order.approval_line_ids.user_id
-                or order.company_id.oscon_po_approver_ids)
+            lines = order.approval_line_ids
+            order.approved_by_ids = lines.filtered(
+                lambda l: l.state == 'approved').user_id
+            order.pending_approver_ids = lines.filtered(
+                lambda l: l.state == 'pending'
+            ).user_id if order.approval_state == 'submitted' else False
+
+    @api.constrains('approver_ids')
+    def _check_approver_ids(self):
+        for order in self:
+            allowed = order.company_id.oscon_po_approver_ids
+            if order.approver_ids - allowed:
+                raise UserError(_(
+                    'Approvers must be chosen among the users configured in '
+                    'Purchase > Configuration > Settings > Approvals.'))
 
     @api.depends('approval_state', 'approval_line_ids.state',
                  'approval_line_ids.user_id')
@@ -227,11 +248,14 @@ class PurchaseOrder(models.Model):
             if not order.order_line:
                 raise UserError(_('Please add at least one product line before submitting.'))
             company = order.company_id
-            approvers = company.oscon_po_approver_ids
-            if not approvers:
+            if not company.oscon_po_approver_ids:
                 raise UserError(_(
                     'No approvers are configured. Please ask a Purchase Manager to add them in '
                     'Purchase > Configuration > Settings > Approvals.'))
+            approvers = order.approver_ids
+            if not approvers:
+                raise UserError(_(
+                    'Please select at least one Approver before submitting.'))
 
             order.approval_line_ids.unlink()
             order.write({

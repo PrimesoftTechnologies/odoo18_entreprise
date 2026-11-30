@@ -14,12 +14,21 @@
                 <attribute name="invisible">state != 'sent' or approval_state != 'approved'</attribute>
             </xpath>
 
-            <!-- Approver field on the main form (click an avatar to see the person) -->
+            <!-- Approver selection + live approval progress on the main form -->
             <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="company_approver_ids" invisible="1"/>
                 <field name="approver_ids" string="Approver"
                        widget="many2many_avatar_user"
+                       domain="[('id', 'in', company_approver_ids)]"
                        options="{'no_create': True}"
-                       readonly="1"/>
+                       placeholder="Select approvers..."
+                       readonly="state not in ('draft', 'sent')"/>
+                <field name="approved_by_ids" string="Approved By"
+                       widget="many2many_avatar_user"
+                       invisible="approval_state == 'draft' or not approved_by_ids"/>
+                <field name="pending_approver_ids" string="Waiting For"
+                       widget="many2many_avatar_user"
+                       invisible="approval_state != 'submitted' or not pending_approver_ids"/>
             </xpath>
 
             <!-- New workflow buttons -->
@@ -67,7 +76,6 @@
                                    decoration-info="approval_state == 'submitted'"
                                    decoration-success="approval_state == 'approved'"
                                    decoration-danger="approval_state == 'rejected'"/>
-                            <field name="approver_ids" widget="many2many_avatar_user"/>
                         </group>
                         <group>
                             <field name="submitted_by_id"/>
