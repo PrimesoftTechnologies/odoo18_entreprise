@@ -31,8 +31,7 @@ class PurchaseOrder(models.Model):
         string='Approval Status', default='draft', copy=False,
         tracking=True, readonly=True)
     approver_ids = fields.Many2many(
-        related='company_id.oscon_po_approver_ids', string='Approvers',
-        readonly=True)
+        'res.users', compute='_compute_approver_ids', string='Approver')
     approval_mode = fields.Selection(
         [('all', 'All approvers must approve'),
          ('any', 'Any one approver is enough')],
@@ -61,6 +60,15 @@ class PurchaseOrder(models.Model):
          ('done', 'Locked'),
          ('cancel', 'Cancelled')],
         string='Status', compute='_compute_oscon_status', store=True)
+
+    @api.depends('company_id.oscon_po_approver_ids', 'approval_line_ids.user_id')
+    def _compute_approver_ids(self):
+        # once submitted show the people who were actually asked to approve,
+        # before that show the approvers configured in Purchase settings
+        for order in self:
+            order.approver_ids = (
+                order.approval_line_ids.user_id
+                or order.company_id.oscon_po_approver_ids)
 
     @api.depends('approval_state', 'approval_line_ids.state',
                  'approval_line_ids.user_id')
@@ -287,11 +295,26 @@ class PurchaseOrder(models.Model):
             if done:
                 order.write({'approval_state': 'approved'})
                 order._clear_approver_activities()
-                order._notify_submitter(
-                    _('Purchase order approved. You can now confirm the order.'))
+                order._oscon_auto_confirm()
             else:
                 order.message_post(body=_('%s approved this order.', self.env.user.name))
         return True
+
+    def _oscon_auto_confirm(self):
+        """Once fully approved the RFQ becomes a Purchase Order automatically,
+        the submitter does not have to confirm it again."""
+        self.ensure_one()
+        try:
+            with self.env.cr.savepoint():
+                # sudo: the approver may not have purchase rights of his own
+                self.sudo().with_context(oscon_bypass_lock=True).button_confirm()
+        except Exception as e:  # keep the approval even if confirmation fails
+            self._notify_submitter(_(
+                'Purchase order approved, but it could not be confirmed automatically '
+                '(%s). Please confirm it manually.', str(e)))
+            return
+        self._notify_submitter(
+            _('Purchase order approved and confirmed automatically.'))
 
     def action_reject(self):
         self.ensure_one()

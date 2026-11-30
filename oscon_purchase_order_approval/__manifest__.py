@@ -8,7 +8,8 @@ Purchase Order approval workflow:
  * "Confirm Order" button is hidden until the order is approved.
  * Approvers (multiple users) are defined in Purchase > Configuration > Settings > Approvals.
  * Approvers get an activity + notification and can Approve or Reject (with reason).
- * Once approved, the buyer confirms the order and the standard Odoo flow continues.
+ * Once fully approved, the RFQ is confirmed automatically and becomes a Purchase Order.
+ * The Approver field on the form shows who must approve.
     """,
     'author': 'Oscon',
     'depends': ['purchase', 'mail'],

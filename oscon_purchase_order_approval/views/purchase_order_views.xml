@@ -14,6 +14,14 @@
                 <attribute name="invisible">state != 'sent' or approval_state != 'approved'</attribute>
             </xpath>
 
+            <!-- Approver field on the main form (click an avatar to see the person) -->
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="approver_ids" string="Approver"
+                       widget="many2many_avatar_user"
+                       options="{'no_create': True}"
+                       readonly="1"/>
+            </xpath>
+
             <!-- New workflow buttons -->
             <xpath expr="//button[@id='draft_confirm']" position="before">
                 <field name="can_approve" invisible="1"/>
@@ -59,7 +67,7 @@
                                    decoration-info="approval_state == 'submitted'"
                                    decoration-success="approval_state == 'approved'"
                                    decoration-danger="approval_state == 'rejected'"/>
-                            <field name="approver_ids" widget="many2many_tags"/>
+                            <field name="approver_ids" widget="many2many_avatar_user"/>
                         </group>
                         <group>
                             <field name="submitted_by_id"/>
