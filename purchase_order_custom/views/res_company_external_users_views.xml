@@ -6,12 +6,19 @@
         <field name="inherit_id" ref="base.view_company_form"/>
         <field name="arch" type="xml">
             <xpath expr="//sheet/notebook" position="inside">
-                <page string="Authorized External Users">
+                <page string="Customer &amp; Vendors Approvals">
                     <group>
                         <field name="authorized_vendor_assignee_ids"
                                widget="many2many_tags"
                                options="{'no_create': True}"/>
                         <field name="authorized_customer_assignee_ids"
+                               widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                    </group>
+                </page>
+                <page string="Product Creators">
+                    <group>
+                        <field name="authorized_product_creator_ids"
                                widget="many2many_tags"
                                options="{'no_create': True}"/>
                     </group>
