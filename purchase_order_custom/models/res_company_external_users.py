@@ -9,7 +9,7 @@ class ResCompanyExternalUsers(models.Model):
         'res_company_authorized_vendor_assignee_rel',
         'company_id',
         'user_id',
-        string='Authorized Vendor Assignees / Creators',
+        string='Authorized Vendor Assignees',
         help="Users authorized to assign or create external vendors.",
     )
 
@@ -18,6 +18,6 @@ class ResCompanyExternalUsers(models.Model):
         'res_company_authorized_customer_assignee_rel',
         'company_id',
         'user_id',
-        string='Authorized Customer Assignees / Creators',
+        string='Authorized Customer Assignees',
         help="Users authorized to assign or create external customers.",
     )
