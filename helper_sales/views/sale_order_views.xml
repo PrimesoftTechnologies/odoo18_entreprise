@@ -99,7 +99,31 @@
                 <field name="name"/>
                 <field name="phone"/>
                 <field name="employee_id"/>
+                <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
             </list>
+        </field>
+    </record>
+
+    <record id="view_sale_driver_form" model="ir.ui.view">
+        <field name="name">sale.driver.form</field>
+        <field name="model">sale.driver</field>
+        <field name="arch" type="xml">
+            <form string="Driver">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="phone"/>
+                            <field name="employee_id"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                            <field name="active"/>
+                            <field name="is_external"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
         </field>
     </record>
 
