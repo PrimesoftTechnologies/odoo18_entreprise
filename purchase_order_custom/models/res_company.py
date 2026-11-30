@@ -10,7 +10,7 @@ class ResCompany(models.Model):
 
     procurement_manager_id = fields.Many2one(
         'res.users',
-        string='Procurement Manager',
+        string='Procurement Managers',
         help="Mtu mwenye mamlaka ya kuidhinisha hatua ya kwanza (Procurement)."
     )
 
