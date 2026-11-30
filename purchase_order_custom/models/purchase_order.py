@@ -94,7 +94,7 @@ class PurchaseOrder(models.Model):
         'approval_stage',
         'company_id',
         'company_id.purchase_approval_required',
-        'company_id.procurement_manager_id',
+        'company_id.procurement_manager_ids',
     )
     def _compute_can_approve_procurement(self):
         current_user = self.env.user
@@ -104,7 +104,7 @@ class PurchaseOrder(models.Model):
                 order.state == 'waiting_approval'
                 and order.approval_stage == 'waiting_procurement'
                 and order.company_id.purchase_approval_required
-                and order.company_id.procurement_manager_id == current_user
+                and current_user in order.company_id.procurement_manager_ids
             )
 
     # ==========================================================
@@ -121,7 +121,7 @@ class PurchaseOrder(models.Model):
         'approval_stage',
         'company_id',
         'company_id.purchase_approval_required',
-        'company_id.finance_manager_id',
+        'company_id.finance_manager_ids',
     )
     def _compute_can_approve_finance(self):
         current_user = self.env.user
@@ -131,7 +131,7 @@ class PurchaseOrder(models.Model):
                 order.state == 'procurement_approved'
                 and order.approval_stage == 'procurement_approved'
                 and order.company_id.purchase_approval_required
-                and order.company_id.finance_manager_id == current_user
+                and current_user in order.company_id.finance_manager_ids
             )
 
     can_reject_or_cancel = fields.Boolean(
@@ -141,15 +141,15 @@ class PurchaseOrder(models.Model):
 
     @api.depends(
         'approval_stage',
-        'company_id.procurement_manager_id',
-        'company_id.finance_manager_id',
+        'company_id.procurement_manager_ids',
+        'company_id.finance_manager_ids',
     )
     def _compute_can_reject_or_cancel(self):
         current_user = self.env.user
         for order in self:
-            is_proc = order.company_id.procurement_manager_id == current_user
-            is_fin = order.company_id.finance_manager_id == current_user
-            
+            is_proc = current_user in order.company_id.procurement_manager_ids
+            is_fin = current_user in order.company_id.finance_manager_ids
+
             if order.approval_stage == 'waiting_procurement':
                 order.can_reject_or_cancel = is_proc
             elif order.approval_stage == 'procurement_approved':
@@ -274,11 +274,11 @@ class PurchaseOrder(models.Model):
                 )
 
             if (
-                not order.company_id.procurement_manager_id
-                or not order.company_id.finance_manager_id
+                not order.company_id.procurement_manager_ids
+                or not order.company_id.finance_manager_ids
             ):
                 raise UserError(
-                    "Both Procurement Manager and Finance Manager "
+                    "Both Procurement Managers and Finance Managers "
                     "must be assigned in Company Settings."
                 )
 
@@ -298,7 +298,7 @@ class PurchaseOrder(models.Model):
                 ('res_model', '=', 'purchase.order'),
                 ('res_id', '=', order.id)
             ])
-            
+
             # Angalia pia kwenye mail.message kama kuna attachments za chatter
             if attachment_count == 0:
                 msg_attachments = self.env['ir.attachment'].search_count([
@@ -322,16 +322,17 @@ class PurchaseOrder(models.Model):
             })
             order.modified(['state', 'approval_stage', 'approval_statusbar'])
 
-            # --- TUMA ACTIVITY NOTIFICATION KWA PROCUREMENT MANAGER ---
-            if order.company_id.procurement_manager_id:
+            # --- TUMA ACTIVITY NOTIFICATION KWA PROCUREMENT MANAGERS ---
+            if order.company_id.procurement_manager_ids:
                 order.activity_feedback(['mail.mail_activity_data_todo'])
-                
-                order.activity_schedule(
-                    'mail.mail_activity_data_todo',
-                    user_id=order.company_id.procurement_manager_id.id,
-                    summary='Pending Purchase Approval',
-                    note=f'Please review and approve purchase order {order.name} submitted by {self.env.user.name}.'
-                )
+
+                for manager in order.company_id.procurement_manager_ids:
+                    order.activity_schedule(
+                        'mail.mail_activity_data_todo',
+                        user_id=manager.id,
+                        summary='Pending Purchase Approval',
+                        note=f'Please review and approve purchase order {order.name} submitted by {self.env.user.name}.'
+                    )
 
         return True
 
@@ -357,13 +358,13 @@ class PurchaseOrder(models.Model):
             })
             order.modified(['state', 'approval_stage', 'approval_statusbar'])
 
-            # --- MALIZA ACTIVITY YA PROCUREMENT NA TUMA KWA FINANCE MANAGER ---
+            # --- MALIZA ACTIVITY YA PROCUREMENT NA TUMA KWA FINANCE MANAGERS ---
             order.activity_feedback(['mail.mail_activity_data_todo'])
 
-            if order.company_id.finance_manager_id:
+            for manager in order.company_id.finance_manager_ids:
                 order.activity_schedule(
                     'mail.mail_activity_data_todo',
-                    user_id=order.company_id.finance_manager_id.id,
+                    user_id=manager.id,
                     summary='Pending Finance Approval',
                     note=f'Procurement approved purchase order {order.name}. Your financial approval is required.'
                 )
@@ -428,7 +429,7 @@ class PurchaseOrder(models.Model):
                 'approval_stage': 'rejected',
             })
             order.modified(['state', 'approval_stage', 'approval_statusbar'])
-            
+
             order.activity_feedback(['mail.mail_activity_data_todo'])
 
         return True
@@ -447,7 +448,6 @@ class PurchaseOrder(models.Model):
                         "Only the user who submitted this "
                         "purchase order for approval can confirm it."
                     )
-                # (Ukaguzi wa attachment umeondolewa hapa kwenye confirm na kuhamishiwa kwenye Submit for Approval)
 
         res = super().button_confirm()
 
@@ -458,7 +458,7 @@ class PurchaseOrder(models.Model):
                     'approval_stage': 'purchase',
                 })
                 order.modified(['state', 'approval_stage', 'approval_statusbar'])
-                
+
                 order.activity_feedback(['mail.mail_activity_data_todo'])
 
         return res
