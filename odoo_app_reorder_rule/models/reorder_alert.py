@@ -36,6 +36,9 @@ class ReorderAlert(models.Model):
         default="open", required=True, index=True)
     date_triggered = fields.Datetime(default=fields.Datetime.now, readonly=True)
     date_resolved = fields.Datetime(readonly=True)
+    seen_by_ids = fields.Many2many(
+        "res.users", "reorder_alert_seen_user_rel", "alert_id", "user_id",
+        string="Seen by", copy=False)
 
     @api.depends("product_id", "location_id")
     def _compute_name(self):
@@ -147,7 +150,8 @@ class ReorderAlert(models.Model):
             )
             try:
                 with self.env.cr.savepoint():
-                    self.env["mail.thread"].sudo().message_notify(
+                    self.env["mail.thread"].sudo().with_context(
+                        reorder_alert_skip_generic=True).message_notify(
                         partner_ids=partners.ids,
                         subject=title,
                         body=body,
@@ -166,8 +170,28 @@ class ReorderAlert(models.Model):
             user.has_group("stock.group_stock_user")
         count = 0
         if allowed:
-            count = self.search_count([("state", "=", "open")])
+            # only alerts this user has NOT opened yet
+            count = self.search_count([
+                ("state", "=", "open"), ("seen_by_ids", "not in", [user.id])])
         return {"allowed": bool(allowed), "count": count}
+
+    @api.model
+    def mark_all_seen(self):
+        """Current user opened the alerts: badge is cleared and stays cleared
+        until a new alert is created."""
+        user = self.env.user
+        alerts = self.sudo().search([
+            ("state", "=", "open"), ("seen_by_ids", "not in", [user.id])])
+        if alerts:
+            alerts.write({"seen_by_ids": [(4, user.id)]})
+        self.env["bus.bus"]._sendone(user.partner_id, "reorder_alert_seen", {})
+        return True
+
+    @api.model
+    def action_open_alerts(self):
+        self.mark_all_seen()
+        return self.env["ir.actions.act_window"]._for_xml_id(
+            "odoo_app_reorder_rule.action_reorder_alert")
 
     def action_open_orderpoint(self):
         self.ensure_one()

@@ -81,6 +81,13 @@
         </field>
     </record>
 
+    <record id="action_reorder_alert_open" model="ir.actions.server">
+        <field name="name">Reorder Alerts</field>
+        <field name="model_id" ref="model_reorder_alert"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_alerts()</field>
+    </record>
+
     <record id="action_reorder_alert_check_now" model="ir.actions.server">
         <field name="name">Check Reorder Rules Now</field>
         <field name="model_id" ref="model_reorder_alert"/>
@@ -91,6 +98,6 @@
     </record>
 
     <menuitem id="menu_reorder_alert" name="Reorder Alerts"
-              parent="stock.menu_stock_root" action="action_reorder_alert"
+              parent="stock.menu_stock_root" action="action_reorder_alert_open"
               sequence="90" groups="stock.group_stock_user"/>
 </odoo>

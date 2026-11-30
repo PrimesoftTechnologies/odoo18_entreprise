@@ -2,8 +2,11 @@
 
 import { registry } from "@web/core/registry";
 import { reactive } from "@odoo/owl";
+import { user } from "@web/core/user";
 
-const ACTION = "odoo_app_reorder_rule.action_reorder_alert";
+// Server action: marks the alerts as seen by the current user (badge cleared)
+// and then opens the Reorder Alerts list.
+const ACTION = "odoo_app_reorder_rule.action_reorder_alert_open";
 
 export const reorderAlertService = {
     dependencies: ["bus_service", "orm", "notification", "action"],
@@ -83,8 +86,13 @@ export const reorderAlertService = {
             updateBadges();
         }
 
-        function openAlerts() {
-            action.doAction(ACTION);
+        async function openAlerts() {
+            // Opening the alerts marks them as seen -> badge goes to 0 and
+            // does not come back until a NEW alert is created.
+            state.count = 0;
+            updateBadges();
+            await action.doAction(ACTION);
+            refresh();
         }
 
         // ---- Desktop (browser) notification ----------------------------
@@ -106,6 +114,37 @@ export const reorderAlertService = {
             } catch (e) {
                 // ignore
             }
+        }
+
+        function browserNotifyGeneric(title, body) {
+            if (document.visibilityState === "visible") {
+                return;
+            }
+            if (!("Notification" in window) || Notification.permission !== "granted") {
+                return;
+            }
+            try {
+                const n = new Notification(title, { body });
+                n.onclick = () => {
+                    window.focus();
+                    n.close();
+                };
+            } catch (e) {
+                // ignore
+            }
+        }
+
+        function showGeneric(title, message, onClick) {
+            // The sound is played by the notification service patch.
+            notification.add(message || "", {
+                title,
+                type: "info",
+                autocloseDelay: 10000,
+                buttons: onClick
+                    ? [{ name: "Open", onClick, primary: true }]
+                    : [],
+            });
+            browserNotifyGeneric(title, message);
         }
 
         if ("Notification" in window && Notification.permission === "default") {
@@ -132,6 +171,42 @@ export const reorderAlertService = {
                 ],
             });
             browserNotify(payload);
+        });
+
+        // Alerts were marked as seen (this or another tab/device): refresh badge.
+        bus_service.subscribe("reorder_alert_seen", () => refresh());
+
+        // Any Odoo inbox notification (messages, mentions, activities...)
+        bus_service.subscribe("reorder_alert_generic", (payload) => {
+            const open = payload.res_model && payload.res_id
+                ? () => action.doAction({
+                    type: "ir.actions.act_window",
+                    res_model: payload.res_model,
+                    res_id: payload.res_id,
+                    views: [[false, "form"]],
+                    target: "current",
+                })
+                : null;
+            showGeneric(payload.title, payload.message, open);
+        });
+
+        // New chat / direct messages (Discuss)
+        bus_service.subscribe("discuss.channel/new_message", (payload) => {
+            try {
+                const msg = (payload && payload.message) || {};
+                let author = msg.author_id ?? msg.author;
+                if (author && typeof author === "object") {
+                    author = Array.isArray(author) ? author[0] : author.id;
+                }
+                if (!author || author === user.partnerId) {
+                    return; // own message or unknown author
+                }
+                const div = document.createElement("div");
+                div.innerHTML = msg.body || "";
+                showGeneric("New message", (div.textContent || "").trim().slice(0, 200));
+            } catch (e) {
+                // ignore
+            }
         });
 
         refresh();
