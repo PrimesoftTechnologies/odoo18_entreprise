@@ -9,8 +9,14 @@
                 <page string="Purchase Approval">
                     <group>
                         <field name="purchase_approval_required"/>
-                        <field name="procurement_manager_id" invisible="not purchase_approval_required" options="{'no_create': True}"/>
-                        <field name="finance_manager_id" invisible="not purchase_approval_required" options="{'no_create': True}"/>
+                        <field name="procurement_manager_ids"
+                               widget="many2many_tags"
+                               invisible="not purchase_approval_required"
+                               options="{'no_create': True}"/>
+                        <field name="finance_manager_ids"
+                               widget="many2many_tags"
+                               invisible="not purchase_approval_required"
+                               options="{'no_create': True}"/>
                     </group>
                 </page>
             </xpath>
