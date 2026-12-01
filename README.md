@@ -1,4 +1,4 @@
-# Module Name
+# Custom Module Name
 
 ## Overview
 This module extends Odoo 18 functionality by introducing additional features and customizations designed to improve business operations, streamline workflows, and enhance system usability.
