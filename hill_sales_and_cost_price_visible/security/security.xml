@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_price_visibility" model="ir.module.category">
+        <field name="name">Price Visibility</field>
+        <field name="sequence">100</field>
+    </record>
+
+    <record id="group_see_sales_cost_price" model="res.groups">
+        <field name="name">Can See Sales &amp; Cost Price</field>
+        <field name="category_id" ref="module_category_price_visibility"/>
+    </record>
+
+    <!-- Administrators see prices by default (remove this record if you don't want that) -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('hill_sales_and_cost_price_visible.group_see_sales_cost_price'))]"/>
+    </record>
+</odoo>
