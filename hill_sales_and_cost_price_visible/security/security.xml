@@ -10,8 +10,9 @@
         <field name="category_id" ref="module_category_price_visibility"/>
     </record>
 
-    <!-- Administrators see prices by default (remove this record if you don't want that) -->
+    <!-- Cleanup: earlier versions made Administrators imply this group automatically,
+         which re-added the access every time it was unticked. (3, id) removes that link. -->
     <record id="base.group_system" model="res.groups">
-        <field name="implied_ids" eval="[(4, ref('hill_sales_and_cost_price_visible.group_see_sales_cost_price'))]"/>
+        <field name="implied_ids" eval="[(3, ref('hill_sales_and_cost_price_visible.group_see_sales_cost_price'))]"/>
     </record>
 </odoo>
