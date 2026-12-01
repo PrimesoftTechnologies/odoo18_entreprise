@@ -1,6 +1,7 @@
+# -*- coding: utf-8 -*-
 {
     'name': 'Hill Sales and Cost Price Visible',
-    'version': '18.0.1.0.1',
+    'version': '18.0.1.0.2',
     'summary': 'Control which users can see Sales Price and Cost on products',
     'description': """
 Adds a checkbox in the user's Access Rights tab. Only users with
@@ -8,7 +9,7 @@ Adds a checkbox in the user's Access Rights tab. Only users with
 fields on the product form (and product list).
     """,
     'category': 'Sales',
-    'author': 'Primesoft Technologies',
+    'author': 'Hill',
     'depends': ['product', 'account'],
     'data': [
         'security/security.xml',

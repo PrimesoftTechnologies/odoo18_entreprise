@@ -14,6 +14,13 @@
             <xpath expr="//field[@name='standard_price']/.." position="attributes">
                 <attribute name="groups">hill_sales_and_cost_price_visible.group_see_sales_cost_price</attribute>
             </xpath>
+            <!-- Labels must be hidden too, otherwise empty cells break the layout -->
+            <xpath expr="//label[@for='list_price']" position="attributes">
+                <attribute name="groups">hill_sales_and_cost_price_visible.group_see_sales_cost_price</attribute>
+            </xpath>
+            <xpath expr="//label[@for='standard_price']" position="attributes">
+                <attribute name="groups">hill_sales_and_cost_price_visible.group_see_sales_cost_price</attribute>
+            </xpath>
             <!-- "(= 1.18 TSh Incl. Taxes)" text, which would leak the sales price -->
             <xpath expr="//field[@name='tax_string']" position="attributes">
                 <attribute name="groups">hill_sales_and_cost_price_visible.group_see_sales_cost_price</attribute>
