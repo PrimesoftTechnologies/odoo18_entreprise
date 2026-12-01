@@ -1,17 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Product form -->
+    <!-- Product form: hide whole price rows (field + "per Units" + "Incl. Taxes" text) -->
     <record id="product_template_form_view_hill_price_visible" model="ir.ui.view">
         <field name="name">product.template.form.hill.price.visible</field>
         <field name="model">product.template</field>
         <field name="inherit_id" ref="product.product_template_form_view"/>
         <field name="arch" type="xml">
-            <field name="list_price" position="attributes">
+            <!-- Sales Price container (holds list_price and the "per Units" span) -->
+            <xpath expr="//field[@name='list_price']/.." position="attributes">
                 <attribute name="groups">hill_sales_and_cost_price_visible.group_see_sales_cost_price</attribute>
-            </field>
-            <field name="standard_price" position="attributes">
+            </xpath>
+            <!-- Cost container (holds standard_price and the "per Units" span) -->
+            <xpath expr="//field[@name='standard_price']/.." position="attributes">
                 <attribute name="groups">hill_sales_and_cost_price_visible.group_see_sales_cost_price</attribute>
-            </field>
+            </xpath>
+            <!-- "(= 1.18 TSh Incl. Taxes)" text, which would leak the sales price -->
+            <xpath expr="//field[@name='tax_string']" position="attributes">
+                <attribute name="groups">hill_sales_and_cost_price_visible.group_see_sales_cost_price</attribute>
+            </xpath>
         </field>
     </record>
 
