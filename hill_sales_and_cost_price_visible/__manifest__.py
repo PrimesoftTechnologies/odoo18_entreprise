@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 {
     'name': 'Hill Sales and Cost Price Visible',
     'version': '18.0.1.0.1',
