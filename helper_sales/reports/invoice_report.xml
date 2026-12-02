@@ -11,113 +11,164 @@
         <field name="binding_type">report</field>
     </record>
 
-    <!-- Template ya Gate Pass (Bila Unit Price) -->
+    <!-- Template ya Gate Pass (Muonekano Nadhifu, Bila Unit Price) -->
     <template id="report_gate_pass_document">
         <t t-call="web.external_layout">
             <t t-foreach="docs" t-as="o">
                 <t t-set="helpers_list" t-value="json.loads(o.gate_pass_helper_list_json or '[]')"/>
 
                 <main>
-                    <div class="page" style="font-size: 13px;">
+                    <div class="page" style="font-size: 12.5px; color: #222222; line-height: 1.4;">
 
-                        <!-- Sehemu ya Anwani ya Mteja -->
-                        <div class="row mb-4">
-                            <div class="col-6">
-                                <span t-field="o.partner_id.commercial_partner_id"
-                                      t-options="{'widget': 'contact', 'fields': ['address', 'name', 'phone', 'vat'], 'no_marker': True}"/>
+                        <!-- Kichwa cha Gate Pass, Namba ya Hati na Taarifa za Mteja -->
+                        <div class="row mb-4" style="border-bottom: 2px solid #008784; padding-bottom: 12px;">
+                            <div class="col-7">
+                                <div style="font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.6px; color: #6c757d; font-weight: bold; margin-bottom: 4px;">
+                                    Customer / Destination
+                                </div>
+                                <div style="font-size: 12.5px;">
+                                    <span t-field="o.partner_id.commercial_partner_id"
+                                          t-options="{'widget': 'contact', 'fields': ['address', 'name', 'phone', 'vat'], 'no_marker': True}"/>
+                                </div>
                             </div>
-                        </div>
-
-                        <!-- Kichwa: GATE PASS na Namba ya Invoice -->
-                        <div class="row mt-4 mb-3">
-                            <div class="col-12">
-                                <h3 style="font-weight: bold; color: #333; margin-bottom: 5px;">GATE PASS</h3>
-                                <h2 style="font-weight: bold; color: #008784; margin-top: 0;">
+                            <div class="col-5 text-end">
+                                <div style="font-size: 20px; font-weight: 800; color: #1f2937; letter-spacing: 0.5px;">
+                                    GATE PASS
+                                </div>
+                                <div style="font-size: 15px; font-weight: 700; color: #008784; margin-top: 2px;">
                                     <span t-field="o.name"/>
-                                </h2>
+                                </div>
+                                <div t-if="o.invoice_date" style="font-size: 11.5px; color: #4b5563; margin-top: 6px;">
+                                    <strong>Date:</strong> <span t-field="o.invoice_date"/>
+                                </div>
+                                <div t-if="o.invoice_origin" style="font-size: 11.5px; color: #4b5563; margin-top: 2px;">
+                                    <strong>Source:</strong> <span t-field="o.invoice_origin"/>
+                                </div>
                             </div>
                         </div>
 
                         <!-- Orodha ya Bidhaa (Description na Quantity pekee) -->
-                        <table class="table table-sm o_main_table" style="margin-top: 20px;">
-                            <thead>
-                                <tr style="background-color: #f2f2f2;">
-                                    <th name="th_description"><span>Description</span></th>
-                                    <th name="th_quantity" class="text-end"><span>Quantity</span></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <t t-foreach="o.invoice_line_ids.filtered(lambda l: l.display_type not in ('line_section', 'line_note'))" t-as="line">
-                                    <tr>
-                                        <td><span t-field="line.name"/></td>
-                                        <td class="text-end"><span t-field="line.quantity"/></td>
+                        <div style="margin-top: 14px;">
+                            <table class="table table-sm o_main_table" style="width: 100%; border-collapse: collapse; border: 1px solid #d1d5db;">
+                                <thead>
+                                    <tr style="background-color: #008784; color: #ffffff;">
+                                        <th name="th_description" style="padding: 8px 10px; border: 1px solid #008784; font-weight: 600;">
+                                            <span>Description</span>
+                                        </th>
+                                        <th name="th_quantity" class="text-end" style="width: 18%; padding: 8px 10px; border: 1px solid #008784; font-weight: 600;">
+                                            <span>Quantity</span>
+                                        </th>
                                     </tr>
-                                </t>
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="o.invoice_line_ids.filtered(lambda l: l.display_type not in ('line_section', 'line_note'))" t-as="line">
+                                        <tr style="border-bottom: 1px solid #e5e7eb;">
+                                            <td style="padding: 7px 10px; border-right: 1px solid #e5e7eb; vertical-align: middle;">
+                                                <span t-field="line.name"/>
+                                            </td>
+                                            <td class="text-end" style="padding: 7px 10px; vertical-align: middle; font-weight: 600;">
+                                                <span t-field="line.quantity"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
 
-                        <!-- Sehemu ya Dereva, Helpers, Gari, na Saini za Dereva & Helper -->
-                        <div style="margin-top: 25px; page-break-inside: avoid;">
-                            <table style="width: 100%; border-collapse: collapse !important; border: 1px solid #dee2e6;">
-                                <tr style="background-color: #f8f9fa;">
-                                    <td style="width: 50%; padding: 10px; border: 1px solid #dee2e6; vertical-align: top;">
-                                        <strong>Driver Name:</strong>
-                                        <div style="margin-top: 6px; font-size: 15px; font-weight: bold;">
+                        <!-- Sehemu ya Usafirishaji (Driver, Truck, Helpers) na Saini za Dereva & Helper -->
+                        <div style="margin-top: 20px; page-break-inside: avoid;">
+                            <div style="background-color: #f3f4f6; border: 1px solid #d1d5db; border-bottom: none; padding: 6px 10px; font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px; color: #111827;">
+                                Dispatch &amp; Transport Details
+                            </div>
+                            <table style="width: 100%; border-collapse: collapse !important; border: 1px solid #d1d5db;">
+                                <tr>
+                                    <td style="width: 50%; padding: 10px 12px; border: 1px solid #d1d5db; vertical-align: top; background-color: #ffffff;">
+                                        <div style="font-size: 11px; color: #6b7280; text-transform: uppercase; font-weight: 600;">
+                                            Driver Name
+                                        </div>
+                                        <div style="margin-top: 3px; font-size: 14px; font-weight: 700; color: #111827;">
                                             <t t-out="o.gate_pass_driver_name or '-'"/>
                                         </div>
-                                        <div style="margin-top: 14px; font-size: 12px;">
-                                            <strong>Driver Signature:</strong>
+
+                                        <div style="margin-top: 16px; font-size: 11.5px; font-weight: 700; color: #374151;">
+                                            Driver Signature:
                                         </div>
-                                        <div style="margin-top: 22px; border-bottom: 1px solid black; width: 92%;"></div>
+                                        <div style="margin-top: 24px; border-bottom: 1px solid #111827; width: 92%;"></div>
                                     </td>
-                                    <td style="width: 50%; padding: 10px; border: 1px solid #dee2e6; vertical-align: top;">
-                                        <strong>Truck Name:</strong>
-                                        <div style="margin-top: 6px; font-size: 15px; font-weight: bold;">
+                                    <td style="width: 50%; padding: 10px 12px; border: 1px solid #d1d5db; vertical-align: top; background-color: #ffffff;">
+                                        <div style="font-size: 11px; color: #6b7280; text-transform: uppercase; font-weight: 600;">
+                                            Truck Name
+                                        </div>
+                                        <div style="margin-top: 3px; font-size: 14px; font-weight: 700; color: #111827;">
                                             <t t-out="o.gate_pass_truck_name or '-'"/>
                                         </div>
-                                        <div style="margin-top: 14px; font-size: 12px;">
+
+                                        <div style="margin-top: 14px; font-size: 11.5px; color: #374151;">
                                             <strong>Helpers:</strong>
-                                            <t t-out="o.gate_pass_helper_names_str or '-'"/>
+                                            <span style="font-weight: 600; color: #111827;">
+                                                <t t-out="o.gate_pass_helper_names_str or '-'"/>
+                                            </span>
                                         </div>
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="2" style="padding: 10px; border: 1px solid #dee2e6; vertical-align: top;">
-                                        <strong>Helper Signature(s):</strong>
+                                    <td colspan="2" style="padding: 10px 12px; border: 1px solid #d1d5db; vertical-align: top; background-color: #fafafa;">
+                                        <div style="font-size: 11.5px; font-weight: 700; color: #374151; margin-bottom: 8px;">
+                                            Helper Signature(s):
+                                        </div>
                                         <t t-if="helpers_list">
-                                            <div class="row mt-2">
+                                            <div class="row">
                                                 <t t-foreach="helpers_list" t-as="h_name">
-                                                    <div class="col-6 mb-2">
-                                                        <div style="font-size: 12px;">
-                                                            <t t-out="h_name"/>:
+                                                    <div class="col-6" style="margin-bottom: 12px;">
+                                                        <div style="font-size: 11.5px; font-weight: 600; color: #1f2937;">
+                                                            <t t-out="h_name"/>
                                                         </div>
-                                                        <div style="margin-top: 22px; border-bottom: 1px solid black; width: 90%;"></div>
+                                                        <div style="margin-top: 22px; border-bottom: 1px solid #111827; width: 88%;"></div>
                                                     </div>
                                                 </t>
                                             </div>
                                         </t>
                                         <t t-else="">
-                                            <div style="margin-top: 22px; border-bottom: 1px solid black; width: 45%;"></div>
+                                            <div style="margin-top: 22px; border-bottom: 1px solid #111827; width: 45%;"></div>
                                         </t>
                                     </td>
                                 </tr>
                             </table>
                         </div>
 
-                        <!-- Sehemu ya Saini za Chini -->
-                        <div style="margin-top: 30px; page-break-inside: avoid;">
-                            <table style="width: 100%; border-collapse: collapse !important; border: 1px solid #dee2e6;">
-                                <tr style="background-color: #f8f9fa;">
-                                    <td style="width: 25%; padding: 8px; border: 1px solid #dee2e6;"><strong>Prepared By:</strong><div style="margin-top: 25px; border-bottom: 1px solid black; width: 90%;"></div></td>
-                                    <td style="width: 25%; padding: 8px; border: 1px solid #dee2e6;"><strong>Supervisor I</strong><div style="margin-top: 25px; border-bottom: 1px solid black; width: 90%;"></div></td>
-                                    <td style="width: 25%; padding: 8px; border: 1px solid #dee2e6;"><strong>StoreKeeper</strong><div style="margin-top: 25px; border-bottom: 1px solid black; width: 90%;"></div></td>
-                                    <td style="width: 25%; padding: 8px; border: 1px solid #dee2e6;"><strong>Approved BY</strong><div style="margin-top: 25px; border-bottom: 1px solid black; width: 90%;"></div></td>
+                        <!-- Sehemu ya Saini za Idhini na Ulinzi -->
+                        <div style="margin-top: 22px; page-break-inside: avoid;">
+                            <div style="background-color: #f3f4f6; border: 1px solid #d1d5db; border-bottom: none; padding: 6px 10px; font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.4px; color: #111827;">
+                                Authorization &amp; Gate Clearance
+                            </div>
+                            <table style="width: 100%; border-collapse: collapse !important; border: 1px solid #d1d5db; background-color: #ffffff;">
+                                <tr>
+                                    <td style="width: 33.33%; padding: 9px 10px; border: 1px solid #d1d5db; vertical-align: top;">
+                                        <div style="font-size: 11.5px; font-weight: 700; color: #1f2937;">Prepared By</div>
+                                        <div style="margin-top: 26px; border-bottom: 1px solid #111827; width: 92%;"></div>
+                                    </td>
+                                    <td style="width: 33.33%; padding: 9px 10px; border: 1px solid #d1d5db; vertical-align: top;">
+                                        <div style="font-size: 11.5px; font-weight: 700; color: #1f2937;">Supervisor I</div>
+                                        <div style="margin-top: 26px; border-bottom: 1px solid #111827; width: 92%;"></div>
+                                    </td>
+                                    <td style="width: 33.34%; padding: 9px 10px; border: 1px solid #d1d5db; vertical-align: top;">
+                                        <div style="font-size: 11.5px; font-weight: 700; color: #1f2937;">StoreKeeper</div>
+                                        <div style="margin-top: 26px; border-bottom: 1px solid #111827; width: 92%;"></div>
+                                    </td>
                                 </tr>
                                 <tr>
-                                    <td style="width: 25%; padding: 8px; border: 1px solid #dee2e6;"></td>
-                                    <td style="width: 25%; padding: 8px; border: 1px solid #dee2e6;"><strong>Supervisor II</strong><div style="margin-top: 25px; border-bottom: 1px solid black; width: 90%;"></div></td>
-                                    <td style="width: 25%; padding: 8px; border: 1px solid #dee2e6;"><strong>Security</strong><div style="margin-top: 25px; border-bottom: 1px solid black; width: 90%;"></div></td>
-                                    <td style="width: 25%; padding: 8px; border: 1px solid #dee2e6;"></td>
+                                    <td style="width: 33.33%; padding: 9px 10px; border: 1px solid #d1d5db; vertical-align: top;">
+                                        <div style="font-size: 11.5px; font-weight: 700; color: #1f2937;">Approved By</div>
+                                        <div style="margin-top: 26px; border-bottom: 1px solid #111827; width: 92%;"></div>
+                                    </td>
+                                    <td style="width: 33.33%; padding: 9px 10px; border: 1px solid #d1d5db; vertical-align: top;">
+                                        <div style="font-size: 11.5px; font-weight: 700; color: #1f2937;">Supervisor II</div>
+                                        <div style="margin-top: 26px; border-bottom: 1px solid #111827; width: 92%;"></div>
+                                    </td>
+                                    <td style="width: 33.34%; padding: 9px 10px; border: 1px solid #d1d5db; vertical-align: top;">
+                                        <div style="font-size: 11.5px; font-weight: 700; color: #1f2937;">Security</div>
+                                        <div style="margin-top: 26px; border-bottom: 1px solid #111827; width: 92%;"></div>
+                                    </td>
                                 </tr>
                             </table>
                         </div>
