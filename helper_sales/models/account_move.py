@@ -1,3 +1,4 @@
+import json
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
@@ -37,6 +38,108 @@ class AccountMove(models.Model):
     )
     car_id = fields.Many2one("sale.car", string="Car Number", tracking=True)
     region_id = fields.Many2one("sale.region", string="Region", tracking=True)
+
+    # Fields maalum kwa ajili ya Gate Pass report
+    gate_pass_driver_name = fields.Char(
+        string="Gate Pass Driver",
+        compute="_compute_gate_pass_logistics",
+    )
+    gate_pass_helper_names_str = fields.Char(
+        string="Gate Pass Helpers",
+        compute="_compute_gate_pass_logistics",
+    )
+    gate_pass_helper_list_json = fields.Text(
+        string="Gate Pass Helper List JSON",
+        compute="_compute_gate_pass_logistics",
+    )
+    gate_pass_truck_name = fields.Char(
+        string="Gate Pass Truck",
+        compute="_compute_gate_pass_logistics",
+    )
+
+    def _get_linked_sale_orders(self):
+        self.ensure_one()
+        if 'sale_line_ids' in self.invoice_line_ids._fields:
+            return self.invoice_line_ids.mapped('sale_line_ids.order_id')
+        return self.env['sale.order']
+
+    @api.depends(
+        'driver_ids',
+        'driver_ids.name',
+        'sale_helper_ids',
+        'sale_helper_ids.name',
+        'car_id',
+        'car_id.name',
+        'driver_id',
+        'driver_id.name',
+        'helper_ids',
+        'helper_ids.name',
+        'driver_name',
+        'helper_name',
+        'invoice_line_ids',
+    )
+    def _compute_gate_pass_logistics(self):
+        for move in self:
+            orders = move._get_linked_sale_orders()
+
+            # 1. Driver name
+            driver = ""
+            if 'current_driver_id' in move._fields and move.current_driver_id:
+                driver = move.current_driver_id.name or ""
+            if not driver and orders and 'current_driver_id' in orders._fields:
+                order_drivers = orders.mapped('current_driver_id.name')
+                driver = ", ".join([d for d in order_drivers if d])
+            if not driver and move.driver_ids:
+                driver = ", ".join(move.driver_ids.mapped('name'))
+            if not driver and orders and 'driver_ids' in orders._fields:
+                order_m2m_drivers = orders.mapped('driver_ids.name')
+                driver = ", ".join([d for d in order_m2m_drivers if d])
+            if not driver and move.driver_name:
+                driver = move.driver_name
+            if not driver and move.driver_id:
+                driver = move.driver_id.name or ""
+
+            # 2. Helpers list
+            helpers = []
+            if move.sale_helper_ids:
+                helpers.extend(move.sale_helper_ids.mapped('name'))
+            if not helpers and orders and 'sale_helper_ids' in orders._fields:
+                helpers.extend(orders.mapped('sale_helper_ids.name'))
+            if not helpers and move.helper_ids:
+                helpers.extend(move.helper_ids.mapped('name'))
+            if not helpers and move.helper_name:
+                helpers.append(move.helper_name)
+
+            # Ondoa majina tupu au yaliyojirudia huku ukihifadhi mpangilio
+            clean_helpers = []
+            for h in helpers:
+                if h and h not in clean_helpers:
+                    clean_helpers.append(h)
+
+            # 3. Truck name
+            truck = ""
+            if 'vehicle_id' in move._fields and move.vehicle_id:
+                truck = move.vehicle_id.license_plate or move.vehicle_id.name or ""
+            if not truck and orders and 'vehicle_id' in orders._fields:
+                trucks = []
+                for v in orders.mapped('vehicle_id'):
+                    t_label = v.license_plate or v.name
+                    if t_label and t_label not in trucks:
+                        trucks.append(t_label)
+                truck = ", ".join(trucks)
+            if not truck and move.car_id:
+                truck = move.car_id.name or ""
+            if not truck and orders and 'car_id' in orders._fields:
+                car_names = []
+                for c in orders.mapped('car_id.name'):
+                    if c and c not in car_names:
+                        car_names.append(c)
+                truck = ", ".join(car_names)
+
+            move.gate_pass_driver_name = driver
+            move.gate_pass_helper_names_str = ", ".join(clean_helpers) if clean_helpers else "-"
+            move.gate_pass_helper_list_json = json.dumps(clean_helpers)
+            move.gate_pass_truck_name = truck
 
     # Sharti la kuangalia kama mtumiaji yuko kwenye list ya Reviewers
     can_review = fields.Boolean(compute='_compute_can_review')

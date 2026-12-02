@@ -15,12 +15,7 @@
     <template id="report_gate_pass_document">
         <t t-call="web.external_layout">
             <t t-foreach="docs" t-as="o">
-                <t t-set="driver_name"
-                   t-value="(o.current_driver_id.name if ('current_driver_id' in o and o.current_driver_id) else (', '.join(o.driver_ids.mapped('name')) if ('driver_ids' in o and o.driver_ids) else (o.driver_name if 'driver_name' in o and o.driver_name else '')))"/>
-                <t t-set="helpers_list"
-                   t-value="(o.sale_helper_ids.mapped('name') if ('sale_helper_ids' in o and o.sale_helper_ids) else ([o.helper_name] if ('helper_name' in o and o.helper_name) else []))"/>
-                <t t-set="truck_name"
-                   t-value="(o.vehicle_id.license_plate or o.vehicle_id.name if ('vehicle_id' in o and o.vehicle_id) else (o.car_id.name if ('car_id' in o and o.car_id) else ''))"/>
+                <t t-set="helpers_list" t-value="json.loads(o.gate_pass_helper_list_json or '[]')"/>
 
                 <main>
                     <div class="page" style="font-size: 13px;">
@@ -68,7 +63,7 @@
                                     <td style="width: 50%; padding: 10px; border: 1px solid #dee2e6; vertical-align: top;">
                                         <strong>Driver Name:</strong>
                                         <div style="margin-top: 6px; font-size: 15px; font-weight: bold;">
-                                            <t t-out="driver_name or '-'"/>
+                                            <t t-out="o.gate_pass_driver_name or '-'"/>
                                         </div>
                                         <div style="margin-top: 14px; font-size: 12px;">
                                             <strong>Driver Signature:</strong>
@@ -78,11 +73,11 @@
                                     <td style="width: 50%; padding: 10px; border: 1px solid #dee2e6; vertical-align: top;">
                                         <strong>Truck Name:</strong>
                                         <div style="margin-top: 6px; font-size: 15px; font-weight: bold;">
-                                            <t t-out="truck_name or '-'"/>
+                                            <t t-out="o.gate_pass_truck_name or '-'"/>
                                         </div>
                                         <div style="margin-top: 14px; font-size: 12px;">
                                             <strong>Helpers:</strong>
-                                            <t t-out="', '.join(helpers_list) if helpers_list else '-'"/>
+                                            <t t-out="o.gate_pass_helper_names_str or '-'"/>
                                         </div>
                                     </td>
                                 </tr>
