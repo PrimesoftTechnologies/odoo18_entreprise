@@ -11,13 +11,20 @@
         <field name="binding_type">report</field>
     </record>
 
-    <!-- Template safi kabisa ya Gate Pass (Bila Unit Price) -->
+    <!-- Template ya Gate Pass (Bila Unit Price) -->
     <template id="report_gate_pass_document">
         <t t-call="web.external_layout">
             <t t-foreach="docs" t-as="o">
+                <t t-set="driver_name"
+                   t-value="(o.current_driver_id.name if ('current_driver_id' in o and o.current_driver_id) else (', '.join(o.driver_ids.mapped('name')) if ('driver_ids' in o and o.driver_ids) else (o.driver_name if 'driver_name' in o and o.driver_name else '')))"/>
+                <t t-set="helpers_list"
+                   t-value="(o.sale_helper_ids.mapped('name') if ('sale_helper_ids' in o and o.sale_helper_ids) else ([o.helper_name] if ('helper_name' in o and o.helper_name) else []))"/>
+                <t t-set="truck_name"
+                   t-value="(o.vehicle_id.license_plate or o.vehicle_id.name if ('vehicle_id' in o and o.vehicle_id) else (o.car_id.name if ('car_id' in o and o.car_id) else ''))"/>
+
                 <main>
                     <div class="page" style="font-size: 13px;">
-                        
+
                         <!-- Sehemu ya Anwani ya Mteja -->
                         <div class="row mb-4">
                             <div class="col-6">
@@ -45,7 +52,7 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <t t-foreach="o.invoice_line_ids" t-as="line">
+                                <t t-foreach="o.invoice_line_ids.filtered(lambda l: l.display_type not in ('line_section', 'line_note'))" t-as="line">
                                     <tr>
                                         <td><span t-field="line.name"/></td>
                                         <td class="text-end"><span t-field="line.quantity"/></td>
@@ -54,20 +61,49 @@
                             </tbody>
                         </table>
 
-                        <!-- Sehemu ya Driver & Truck Name Saini -->
-                        <div style="margin-top: 25px;">
+                        <!-- Sehemu ya Dereva, Helpers, Gari, na Saini za Dereva & Helper -->
+                        <div style="margin-top: 25px; page-break-inside: avoid;">
                             <table style="width: 100%; border-collapse: collapse !important; border: 1px solid #dee2e6;">
                                 <tr style="background-color: #f8f9fa;">
-                                    <td style="width: 50%; padding: 10px; border-right: 1px solid #dee2e6;">
-                                        <strong>Driver name &amp; Signature:</strong>
-                                        <div style="margin-top: 8px; font-size: 15px; font-weight: bold;"><t t-out="', '.join(o.driver_ids.mapped('name')) or o.driver_name or ''"/></div>
-                                        <div style="font-size: 11px; color: #555;">Helpers: <t t-out="', '.join(o.sale_helper_ids.mapped('name')) or o.helper_name or '-'"/></div>
-                                        <div style="margin-top: 20px; border-bottom: 1px solid black; width: 90%;"></div>
+                                    <td style="width: 50%; padding: 10px; border: 1px solid #dee2e6; vertical-align: top;">
+                                        <strong>Driver Name:</strong>
+                                        <div style="margin-top: 6px; font-size: 15px; font-weight: bold;">
+                                            <t t-out="driver_name or '-'"/>
+                                        </div>
+                                        <div style="margin-top: 14px; font-size: 12px;">
+                                            <strong>Driver Signature:</strong>
+                                        </div>
+                                        <div style="margin-top: 22px; border-bottom: 1px solid black; width: 92%;"></div>
                                     </td>
-                                    <td style="width: 50%; padding: 10px;">
-                                        <strong>Truck name:</strong>
-                                        <div style="margin-top: 8px; font-size: 15px; font-weight: bold;"><t t-out="o.vehicle_id.license_plate or o.car_id.name or ''"/></div>
-                                        <div style="margin-top: 20px; border-bottom: 1px solid black; width: 90%;"></div>
+                                    <td style="width: 50%; padding: 10px; border: 1px solid #dee2e6; vertical-align: top;">
+                                        <strong>Truck Name:</strong>
+                                        <div style="margin-top: 6px; font-size: 15px; font-weight: bold;">
+                                            <t t-out="truck_name or '-'"/>
+                                        </div>
+                                        <div style="margin-top: 14px; font-size: 12px;">
+                                            <strong>Helpers:</strong>
+                                            <t t-out="', '.join(helpers_list) if helpers_list else '-'"/>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding: 10px; border: 1px solid #dee2e6; vertical-align: top;">
+                                        <strong>Helper Signature(s):</strong>
+                                        <t t-if="helpers_list">
+                                            <div class="row mt-2">
+                                                <t t-foreach="helpers_list" t-as="h_name">
+                                                    <div class="col-6 mb-2">
+                                                        <div style="font-size: 12px;">
+                                                            <t t-out="h_name"/>:
+                                                        </div>
+                                                        <div style="margin-top: 22px; border-bottom: 1px solid black; width: 90%;"></div>
+                                                    </div>
+                                                </t>
+                                            </div>
+                                        </t>
+                                        <t t-else="">
+                                            <div style="margin-top: 22px; border-bottom: 1px solid black; width: 45%;"></div>
+                                        </t>
                                     </td>
                                 </tr>
                             </table>
