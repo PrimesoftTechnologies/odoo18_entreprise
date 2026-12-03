@@ -372,10 +372,9 @@ class IrActionsReportGatePass(models.Model):
     _inherit = "ir.actions.report"
 
     def _render_qweb_pdf(self, report_ref, res_ids=None, data=None):
-        res = super()._render_qweb_pdf(report_ref, res_ids=res_ids, data=data)
         report_name = self._get_report(report_ref).report_name if hasattr(self, '_get_report') else report_ref
         if report_name == 'helper_sales.report_gate_pass_document' and res_ids:
             moves = self.env['account.move'].browse(res_ids).exists()
             for move in moves:
                 move.sudo().write({'gate_pass_print_count': move.gate_pass_print_count + 1})
-        return res
+        return super()._render_qweb_pdf(report_ref, res_ids=res_ids, data=data)
