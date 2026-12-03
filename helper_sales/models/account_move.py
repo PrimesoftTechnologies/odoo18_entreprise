@@ -39,6 +39,13 @@ class AccountMove(models.Model):
     car_id = fields.Many2one("sale.car", string="Car Number", tracking=True)
     region_id = fields.Many2one("sale.region", string="Region", tracking=True)
 
+    # Idadi ya mara Gate Pass ilivyochapishwa (0 = haijaprintwa, 1 = print ya 1, >1 = COPY)
+    gate_pass_print_count = fields.Integer(
+        string="Gate Pass Print Count",
+        default=0,
+        copy=False,
+    )
+
     # Fields maalum kwa ajili ya Gate Pass report
     gate_pass_driver_name = fields.Char(
         string="Gate Pass Driver",
@@ -56,6 +63,12 @@ class AccountMove(models.Model):
         string="Gate Pass Truck",
         compute="_compute_gate_pass_logistics",
     )
+
+    def action_print_gate_pass(self):
+        """ Huongeza print counter mara moja kwa kila ombi la kuchapisha Gate Pass na kurudisha report action """
+        for move in self:
+            move.sudo().write({'gate_pass_print_count': move.gate_pass_print_count + 1})
+        return self.env.ref('helper_sales.action_report_gate_pass').report_action(self)
 
     def _get_linked_sale_orders(self):
         self.ensure_one()

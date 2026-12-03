@@ -11,14 +11,24 @@
         <field name="binding_type">report</field>
     </record>
 
-    <!-- Template ya Gate Pass (Muonekano Nadhifu, Bila Unit Price) -->
+    <!-- Template ya Gate Pass (Muonekano Nadhifu, Bila Unit Price + COPY Watermark kuanzia print ya 2) -->
     <template id="report_gate_pass_document">
         <t t-call="web.external_layout">
             <t t-foreach="docs" t-as="o">
                 <t t-set="helpers_list" t-value="json.loads(o.gate_pass_helper_list_json or '[]')"/>
 
                 <main>
-                    <div class="page" style="font-size: 12.5px; color: #222222; line-height: 1.4;">
+                    <div class="page" style="position: relative; font-size: 12.5px; color: #222222; line-height: 1.4;">
+
+                        <!-- Watermark ya COPY (Inaonekana kuanzia mara ya pili inapochapishwa) -->
+                        <t t-if="o.gate_pass_print_count &gt; 1">
+                            <div style="position: fixed; top: 38%; left: 10%; width: 80%; text-align: center;
+                                        font-size: 115px; font-weight: 900; letter-spacing: 18px;
+                                        color: rgba(156, 163, 175, 0.22); transform: rotate(-32deg);
+                                        z-index: 1000; pointer-events: none; user-select: none;">
+                                COPY
+                            </div>
+                        </t>
 
                         <!-- Kichwa cha Gate Pass, Namba ya Hati na Taarifa za Mteja -->
                         <div class="row mb-4" style="border-bottom: 2px solid #008784; padding-bottom: 12px;">
