@@ -5,20 +5,18 @@ from odoo import api, fields, models
 class ProductPricelist(models.Model):
     _inherit = 'product.pricelist'
 
-    # Typed by the user, never saved to the database
     product_search = fields.Char(string="Search Product", store=False)
 
-    # Filtered view of item_ids, recomputed as the user searches.
-    # Editable: changes are routed back to item_ids in create()/write().
-    filtered_item_ids = fields.One2many(
+    # Many2many non-stored (virtual) ili isiharibu wala ku-unlink item_ids halisi
+    filtered_item_ids = fields.Many2many(
         'product.pricelist.item',
-        'pricelist_id',
         string="Filtered Price Rules",
         compute='_compute_filtered_item_ids',
-        readonly=False,
+        inverse='_inverse_filtered_item_ids',
     )
 
-    @api.depends('product_search', 'item_ids')
+    @api.depends('product_search', 'item_ids', 'item_ids.price', 'item_ids.min_quantity',
+                 'item_ids.date_start', 'item_ids.date_end', 'item_ids.name')
     def _compute_filtered_item_ids(self):
         for rec in self:
             term = (rec.product_search or '').strip().lower()
@@ -34,12 +32,18 @@ class ProductPricelist(models.Model):
                 )
             rec.filtered_item_ids = items
 
+    def _inverse_filtered_item_ids(self):
+        # Mabadiliko ya fields kwenye kila item (price, min_quantity, dates, n.k.)
+        # tayari yanahifadhiwa moja kwa moja kwenye product.pricelist.item records.
+        # Hatutaki ku-unlink item zisizo kwenye filter.
+        for rec in self:
+            rec.filtered_item_ids._compute_name() if hasattr(rec.filtered_item_ids, '_compute_name') else None
+
     @api.model
     def _merge_filtered_commands(self, vals):
-        """Route edits made in the filtered list to the real item_ids field."""
+        """Safisha filtered_item_ids commands zisilete (6, 0, ids) inayofuta item_ids."""
         if 'filtered_item_ids' in vals:
-            commands = vals.pop('filtered_item_ids') or []
-            vals['item_ids'] = list(vals.get('item_ids') or []) + list(commands)
+            vals.pop('filtered_item_ids')
         return vals
 
     @api.model_create_multi
