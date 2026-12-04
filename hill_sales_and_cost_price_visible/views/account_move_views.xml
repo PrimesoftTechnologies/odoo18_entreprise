@@ -7,14 +7,14 @@
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
 
-            <!-- 1. Remove the Customer Reference field from Other Info.
-                 Target it by its invisible condition (must run BEFORE step 2) -->
-            <xpath expr="//field[@name='ref'][contains(@invisible, 'not in') and contains(@invisible, 'out_invoice')]"
+            <!-- 1. Remove label AND field from Other Info (lazima ziwe kwanza) -->
+            <xpath expr="//group[@name='sale_info_group']/label[@for='ref']"
+                   position="replace"/>
+            <xpath expr="//group[@name='sale_info_group']/field[@name='ref']"
                    position="replace"/>
 
             <!-- 2. Add below the Due Date / Payment Terms row -->
-            <xpath expr="//field[@name='invoice_payment_term_id']/parent::div"
-                   position="after">
+            <xpath expr="//div[@name='due_date']" position="after">
                 <field name="ref" string="Customer PO No:"
                        invisible="move_type not in ('out_invoice', 'out_refund')"/>
             </xpath>
