@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Ensure header exists on hr.expense list view -->
+    <!-- Print button on the Expense LIST, right after "Create Report" -->
     <record id="view_expenses_tree_sas_print" model="ir.ui.view">
         <field name="name">hr.expense.list.sas.print.reimbursement</field>
         <field name="model">hr.expense</field>
@@ -9,9 +9,10 @@
             <xpath expr="//list" position="inside">
                 <header>
                     <button name="%(sas_expenses_reimbesment.action_sas_expense_reimbursement_wizard)d"
-                            string="Print Reimbursement"
+                            string="Print"
                             type="action"
-                            class="btn-secondary"
+                            class="btn-secondary btn-sm text-nowrap"
+                            icon="fa-print"
                             display="always"/>
                 </header>
             </xpath>
