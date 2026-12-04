@@ -14,6 +14,7 @@ fields on the product form (and product list).
     'data': [
         'security/security.xml',
         'views/product_views.xml',
+        'views/product_pricelist_views.xml',
     ],
     'installable': True,
     'application': False,

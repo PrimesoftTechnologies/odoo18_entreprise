@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Search view for price rules (used by the button) -->
+    <record id="product_pricelist_item_search_custom" model="ir.ui.view">
+        <field name="name">product.pricelist.item.search.custom</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="arch" type="xml">
+            <search string="Price Rules">
+                <field name="product_tmpl_id" string="Product"
+                       filter_domain="['|', '|', '|', '|',
+                           ('name', 'ilike', self),
+                           ('product_tmpl_id', 'ilike', self),
+                           ('product_tmpl_id.default_code', 'ilike', self),
+                           ('product_id', 'ilike', self),
+                           ('product_id.default_code', 'ilike', self)]"/>
+                <field name="categ_id" string="Product Category"/>
+                <separator/>
+                <filter name="with_dates" string="With Dates"
+                        domain="['|', ('date_start', '!=', False), ('date_end', '!=', False)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_product" string="Product"
+                            context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter name="group_category" string="Category"
+                            context="{'group_by': 'categ_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- List view for price rules (used by the button) -->
+    <record id="product_pricelist_item_list_custom" model="ir.ui.view">
+        <field name="name">product.pricelist.item.list.custom</field>
+        <field name="model">product.pricelist.item</field>
+        <field name="arch" type="xml">
+            <list string="Price Rules">
+                <field name="name" string="Apply on"/>
+                <field name="price"/>
+                <field name="min_quantity"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Pricelist form: inline search + button -->
+    <record id="product_pricelist_view_inherit_search" model="ir.ui.view">
+        <field name="name">product.pricelist.form.inherit.product.search</field>
+        <field name="model">product.pricelist</field>
+        <field name="inherit_id" ref="product.product_pricelist_view"/>
+        <field name="arch" type="xml">
+
+            <!-- Button in the header (next to Print) -->
+            <xpath expr="//header" position="inside">
+                <button name="action_open_price_rules" type="object"
+                        string="Search Price Rules" class="btn-secondary"/>
+            </xpath>
+
+            <!-- Inline search box above the price rules list -->
+            <xpath expr="//field[@name='item_ids']" position="before">
+                <div class="mb-2" style="max-width: 450px;">
+                    <field name="product_search" nolabel="1"
+                           placeholder="🔍 Search product name or code, then press Enter..."/>
+                </div>
+
+                <!-- Filtered list: shown only while searching (read-only) -->
+                <field name="filtered_item_ids" nolabel="1" readonly="1"
+                       invisible="not product_search">
+                    <list>
+                        <field name="name" string="Apply on"/>
+                        <field name="price"/>
+                        <field name="min_quantity"/>
+                        <field name="date_start"/>
+                        <field name="date_end"/>
+                    </list>
+                </field>
+            </xpath>
+
+            <!-- Normal editable list: hidden while searching -->
+            <xpath expr="//field[@name='item_ids']" position="attributes">
+                <attribute name="invisible">product_search</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>
