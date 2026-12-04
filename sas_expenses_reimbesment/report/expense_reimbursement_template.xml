@@ -8,7 +8,7 @@
                     <div class="row mt-3 mb-3">
                         <div class="col-3"><strong>From:</strong> <span t-out="date_from"/></div>
                         <div class="col-3"><strong>To:</strong> <span t-out="date_to"/></div>
-                        <div class="col-3"><strong>Customer:</strong> <span t-out="customer_name"/></div>
+                        <div class="col-3"><strong>Employee:</strong> <span t-out="employee_name"/></div>
                         <div class="col-3"><strong>Status:</strong> <span t-out="status_label"/></div>
                     </div>
 
@@ -19,10 +19,9 @@
                                 <th>Date</th>
                                 <th>Description</th>
                                 <th>Clearance Record</th>
-                                <th>Customer</th>
+                                <th>Employee</th>
                                 <th>Control No.</th>
                                 <th>Reimbursed</th>
-                                <th>Employee</th>
                                 <th>Paid By</th>
                                 <th class="text-end">Total</th>
                             </tr>
@@ -36,17 +35,7 @@
                                     <td>
                                         <span t-if="'clearance_record_id' in o._fields" t-field="o.clearance_record_id"/>
                                     </td>
-                                    <td>
-                                        <t t-if="'clearance_partner_id' in o._fields">
-                                            <span t-field="o.clearance_partner_id"/>
-                                        </t>
-                                        <t t-elif="'clearance_record_id' in o._fields and o.clearance_record_id and 'partner_id' in o.clearance_record_id._fields">
-                                            <span t-field="o.clearance_record_id.partner_id"/>
-                                        </t>
-                                        <t t-elif="'clearance_record_id' in o._fields and o.clearance_record_id and 'clearance_partner_id' in o.clearance_record_id._fields">
-                                            <span t-field="o.clearance_record_id.clearance_partner_id"/>
-                                        </t>
-                                    </td>
+                                    <td><span t-field="o.employee_id"/></td>
                                     <td>
                                         <span t-if="'control_number' in o._fields" t-field="o.control_number"/>
                                     </td>
@@ -54,7 +43,6 @@
                                         <t t-set="reimb_val" t-value="bool(o.is_reimbursed) if 'is_reimbursed' in o._fields else False"/>
                                         <t t-out="'Yes' if reimb_val else 'No'"/>
                                     </td>
-                                    <td><span t-field="o.employee_id"/></td>
                                     <td><span t-field="o.payment_mode"/></td>
                                     <td class="text-end">
                                         <span t-field="o.total_amount"

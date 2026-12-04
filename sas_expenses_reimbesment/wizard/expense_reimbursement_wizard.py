@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import fields, models
 
 
 class SasExpenseReimbursementWizard(models.TransientModel):
@@ -7,7 +7,7 @@ class SasExpenseReimbursementWizard(models.TransientModel):
 
     date_from = fields.Date(string='Date From')
     date_to = fields.Date(string='Date To')
-    partner_id = fields.Many2one('res.partner', string='Customer')
+    employee_id = fields.Many2one('hr.employee', string='Employee')
     reimbursement = fields.Selection(
         [
             ('all', 'All'),
@@ -23,36 +23,26 @@ class SasExpenseReimbursementWizard(models.TransientModel):
         self.ensure_one()
         domain = []
 
+        # Tumia active_ids tu ikiwa mtumiaji hachagui employee/date/reimbursement mpya
+        # au ikiwa unataka kuchuja ndani ya zilizochaguliwa
         active_ids = self.env.context.get('active_ids')
         active_model = self.env.context.get('active_model')
-        if active_model == 'hr.expense' and active_ids:
+        if active_model == 'hr.expense' and active_ids and not self.employee_id and not self.date_from and not self.date_to and self.reimbursement == 'all':
             domain.append(('id', 'in', active_ids))
+
+        if self.employee_id:
+            domain.append(('employee_id', '=', self.employee_id.id))
 
         if self.date_from:
             domain.append(('date', '>=', self.date_from))
         if self.date_to:
             domain.append(('date', '<=', self.date_to))
 
-        if self.reimbursement == 'yes':
-            if 'is_reimbursed' in self.env['hr.expense']._fields:
+        if 'is_reimbursed' in self.env['hr.expense']._fields:
+            if self.reimbursement == 'yes':
                 domain.append(('is_reimbursed', '=', True))
-        elif self.reimbursement == 'no':
-            if 'is_reimbursed' in self.env['hr.expense']._fields:
+            elif self.reimbursement == 'no':
                 domain.append(('is_reimbursed', '=', False))
-
-        if self.partner_id:
-            expense_fields = self.env['hr.expense']._fields
-            if 'clearance_partner_id' in expense_fields:
-                domain.append(('clearance_partner_id', '=', self.partner_id.id))
-            elif 'partner_id' in expense_fields:
-                domain.append(('partner_id', '=', self.partner_id.id))
-            elif 'clearance_record_id' in expense_fields:
-                rel_model_name = expense_fields['clearance_record_id'].comodel_name
-                rel_fields = self.env[rel_model_name]._fields
-                if 'partner_id' in rel_fields:
-                    domain.append(('clearance_record_id.partner_id', '=', self.partner_id.id))
-                elif 'clearance_partner_id' in rel_fields:
-                    domain.append(('clearance_record_id.clearance_partner_id', '=', self.partner_id.id))
 
         return domain
 
@@ -65,8 +55,8 @@ class SasExpenseReimbursementWizard(models.TransientModel):
             'form': {
                 'date_from': self.date_from,
                 'date_to': self.date_to,
-                'partner_id': self.partner_id.id,
-                'partner_name': self.partner_id.display_name or '',
+                'employee_id': self.employee_id.id,
+                'employee_name': self.employee_id.name or '',
                 'reimbursement': self.reimbursement,
                 'expense_ids': expenses.ids,
             },

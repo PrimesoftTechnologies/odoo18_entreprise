@@ -9,7 +9,7 @@ class ExpenseReimbursementReport(models.AbstractModel):
     def _get_report_values(self, docids, data=None):
         data = data or {}
         form = data.get('form', {})
-        expense_ids = form.get('expense_ids') or docids or []
+        expense_ids = form.get('expense_ids') if 'expense_ids' in form else (docids or [])
         docs = self.env['hr.expense'].browse(expense_ids)
 
         status_map = {
@@ -33,7 +33,7 @@ class ExpenseReimbursementReport(models.AbstractModel):
             'docs': docs,
             'date_from': form.get('date_from') or '-',
             'date_to': form.get('date_to') or '-',
-            'customer_name': form.get('partner_name') or 'All Customers',
+            'employee_name': form.get('employee_name') or 'All Employees',
             'status_label': status_map.get(reimb_key, 'All'),
             'count': len(docs),
             'totals': list(totals_by_currency.values()),
