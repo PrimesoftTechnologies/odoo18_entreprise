@@ -32,10 +32,23 @@
                                     <td><t t-out="o_index + 1"/></td>
                                     <td><span t-field="o.date"/></td>
                                     <td><span t-field="o.name"/></td>
-                                    <td><span t-field="o.clearance_record_id"/></td>
-                                    <td><span t-field="o.clearance_partner_id"/></td>
-                                    <td><span t-field="o.control_number"/></td>
-                                    <td><t t-out="'Yes' if o.is_reimbursed else 'No'"/></td>
+                                    <td>
+                                        <span t-if="'clearance_record_id' in o._fields" t-field="o.clearance_record_id"/>
+                                    </td>
+                                    <td>
+                                        <t t-if="'clearance_partner_id' in o._fields">
+                                            <span t-field="o.clearance_partner_id"/>
+                                        </t>
+                                        <t t-elif="'clearance_record_id' in o._fields and o.clearance_record_id and 'partner_id' in o.clearance_record_id._fields">
+                                            <span t-field="o.clearance_record_id.partner_id"/>
+                                        </t>
+                                    </td>
+                                    <td>
+                                        <span t-if="'control_number' in o._fields" t-field="o.control_number"/>
+                                    </td>
+                                    <td>
+                                        <t t-out="'Yes' if ('is_reimbursed' in o._fields and o.is_reimbursed) else 'No'"/>
+                                    </td>
                                     <td><span t-field="o.employee_id"/></td>
                                     <td><span t-field="o.payment_mode"/></td>
                                     <td class="text-end">
