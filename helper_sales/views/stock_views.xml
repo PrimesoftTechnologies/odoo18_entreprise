@@ -66,12 +66,13 @@
         <field name="model">stock.move</field>
         <field name="inherit_id" ref="stock.view_move_form"/>
         <field name="arch" type="xml">
-            <xpath expr="//header" position="inside">
-                <button name="action_hide_cost_share"
-                        string="Hide cost share (%)"
-                        type="object"
-                        class="btn-secondary"
-                        invisible="hide_cost_share or not product_id"/>
+            <xpath expr="//sheet" position="inside">
+                <div class="mb-3" invisible="hide_cost_share or not product_id">
+                    <button name="action_hide_cost_share"
+                            string="Hide cost share (%)"
+                            type="object"
+                            class="btn btn-secondary"/>
+                </div>
             </xpath>
         </field>
     </record>
