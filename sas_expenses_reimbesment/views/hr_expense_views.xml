@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Print button on the Expense LIST, right after "Create Report" -->
+    <!-- Ensure header exists on hr.expense list view -->
     <record id="view_expenses_tree_sas_print" model="ir.ui.view">
         <field name="name">hr.expense.list.sas.print.reimbursement</field>
         <field name="model">hr.expense</field>
         <field name="inherit_id" ref="hr_expense.view_expenses_tree"/>
         <field name="arch" type="xml">
-            <xpath expr="//header" position="inside">
-                <button name="%(sas_expenses_reimbesment.action_sas_expense_reimbursement_wizard)d"
-                        string="Print Reimbursement"
-                        type="action"
-                        class="btn-secondary"
-                        display="always"/>
+            <xpath expr="//list" position="inside">
+                <header>
+                    <button name="%(sas_expenses_reimbesment.action_sas_expense_reimbursement_wizard)d"
+                            string="Print Reimbursement"
+                            type="action"
+                            class="btn-secondary"
+                            display="always"/>
+                </header>
             </xpath>
         </field>
     </record>
