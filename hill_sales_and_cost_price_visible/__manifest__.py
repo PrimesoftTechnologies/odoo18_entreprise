@@ -13,11 +13,12 @@ on the pricelist form.
     """,
     'category': 'Sales',
     'author': 'Hill',
-    'depends': ['product', 'account'],
+    'depends': ['product', 'account', 'sale'],
     'data': [
         'security/security.xml',
         'views/product_views.xml',
         'views/product_pricelist_views.xml',
+        'views/sale_order_views.xml', 
     ],
     'assets': {
         'web.assets_backend': [
