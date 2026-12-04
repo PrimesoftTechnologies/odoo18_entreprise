@@ -19,7 +19,7 @@ class StockMove(models.Model):
     def action_hide_cost_share(self):
         """Inaruhusu kuendelea na move ya by-product hata kama cost_share haijawekwa (0)."""
         self.ensure_one()
-        self.write({'hide_cost_share': True})
+        self.sudo().write({'hide_cost_share': True})
         return {
             'type': 'ir.actions.act_window',
             'name': self._description,
