@@ -3,7 +3,7 @@
     <template id="report_expense_reimbursement">
         <t t-call="web.html_container">
             <t t-call="web.internal_layout">
-                <div class="page" style="font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; font-size: 11px; color: #1f2937;">
+                <div class="page" style="font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #1f2937;">
                     <style>
                         .err-header-box {
                             border-left: 4px solid #0f766e;
@@ -13,7 +13,7 @@
                             border-radius: 0 4px 4px 0;
                         }
                         .err-title {
-                            font-size: 18px;
+                            font-size: 19px;
                             font-weight: 700;
                             color: #0f172a;
                             margin: 0 0 8px 0;
@@ -25,7 +25,7 @@
                         }
                         .err-meta-table td {
                             padding: 2px 10px 2px 0;
-                            font-size: 11px;
+                            font-size: 12px;
                             color: #334155;
                         }
                         .err-meta-label {
@@ -41,14 +41,14 @@
                             background-color: #0f766e;
                             color: #ffffff;
                             font-weight: 600;
-                            font-size: 10.5px;
+                            font-size: 11px;
                             padding: 7px 6px;
                             border: 1px solid #0f766e;
                             vertical-align: middle;
                         }
                         table.err-main-table tbody td {
                             padding: 6px;
-                            font-size: 10.5px;
+                            font-size: 11.5px;
                             color: #1f2937;
                             border-bottom: 1px solid #e2e8f0;
                             vertical-align: top;
@@ -60,18 +60,18 @@
                             display: inline-block;
                             background-color: #dcfce7;
                             color: #166534;
-                            font-size: 9.5px;
+                            font-size: 10.5px;
                             font-weight: 600;
-                            padding: 2px 7px;
+                            padding: 2px 8px;
                             border-radius: 4px;
                         }
                         .err-badge-no {
                             display: inline-block;
                             background-color: #fef3c7;
                             color: #92400e;
-                            font-size: 9.5px;
+                            font-size: 10.5px;
                             font-weight: 600;
-                            padding: 2px 7px;
+                            padding: 2px 8px;
                             border-radius: 4px;
                         }
                         table.err-summary-table {
@@ -82,7 +82,7 @@
                         }
                         table.err-summary-table td {
                             padding: 7px 10px;
-                            font-size: 11px;
+                            font-size: 12px;
                             border-bottom: 1px solid #e2e8f0;
                         }
                         table.err-summary-table tr:last-child td {
