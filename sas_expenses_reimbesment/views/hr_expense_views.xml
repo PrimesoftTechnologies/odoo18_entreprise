@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Print button on the Expense form -->
+    <record id="hr_expense_view_form_sas_print" model="ir.ui.view">
+        <field name="name">hr.expense.form.sas.print.reimbursement</field>
+        <field name="model">hr.expense</field>
+        <field name="inherit_id" ref="hr_expense.hr_expense_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="%(sas_expenses_reimbesment.action_sas_expense_reimbursement_wizard)d"
+                        string="Print Reimbursement"
+                        type="action"
+                        class="btn-secondary"
+                        icon="fa-print"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Menu: Expenses > Reporting -->
+    <menuitem id="menu_sas_expense_reimbursement_report"
+              name="Reimbursement Report"
+              parent="hr_expense.menu_hr_expense_reports"
+              action="action_sas_expense_reimbursement_wizard"
+              sequence="50"/>
+</odoo>

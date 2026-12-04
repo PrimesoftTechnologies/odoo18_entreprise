@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_expense_reimbursement" model="ir.actions.report">
+        <field name="name">Expense Reimbursement Report</field>
+        <field name="model">hr.expense</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">sas_expenses_reimbesment.report_expense_reimbursement</field>
+        <field name="report_file">sas_expenses_reimbesment.report_expense_reimbursement</field>
+        <field name="paperformat_id" ref="paperformat_expense_reimbursement"/>
+        <field name="print_report_name">'Expense Reimbursement Report'</field>
+    </record>
+</odoo>

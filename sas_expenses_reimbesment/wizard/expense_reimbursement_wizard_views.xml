@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_sas_expense_reimbursement_wizard_form" model="ir.ui.view">
+        <field name="name">sas.expense.reimbursement.wizard.form</field>
+        <field name="model">sas.expense.reimbursement.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Print Reimbursement Report">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="reimbursement" widget="radio"/>
+                    </group>
+                </group>
+                <footer>
+                    <button string="Print" name="action_print" type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_sas_expense_reimbursement_wizard" model="ir.actions.act_window">
+        <field name="name">Print Reimbursement Report</field>
+        <field name="res_model">sas.expense.reimbursement.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="hr_expense.model_hr_expense"/>
+        <field name="binding_view_types">list,form</field>
+    </record>
+</odoo>
