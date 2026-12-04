@@ -4,10 +4,8 @@ from odoo import api, fields, models
 class ProductPricelist(models.Model):
     _inherit = 'product.pricelist'
 
-    # Typed by the user, never saved to the database
     product_search = fields.Char(string="Search Product", store=False)
 
-    # Read-only filtered view of item_ids, recomputed as the user types
     filtered_item_ids = fields.One2many(
         'product.pricelist.item',
         'pricelist_id',
@@ -32,8 +30,6 @@ class ProductPricelist(models.Model):
             rec.filtered_item_ids = items
 
     def action_open_price_rules(self):
-        """Open all price rules of this pricelist in a full list view
-        with a proper search bar, filters and group by."""
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',
@@ -41,11 +37,11 @@ class ProductPricelist(models.Model):
             'res_model': 'product.pricelist.item',
             'view_mode': 'list,form',
             'views': [
-                (self.env.ref('hill_pricelist_search.product_pricelist_item_list_custom').id, 'list'),
+                (self.env.ref('hill_sales_and_cost_price_visible.product_pricelist_item_list_custom').id, 'list'),
                 (False, 'form'),
             ],
             'search_view_id': self.env.ref(
-                'hill_pricelist_search.product_pricelist_item_search_custom').id,
+                'hill_sales_and_cost_price_visible.product_pricelist_item_search_custom').id,
             'domain': [('pricelist_id', '=', self.id)],
             'context': {'default_pricelist_id': self.id},
         }
