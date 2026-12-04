@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_invoice_document_customer_po"
+              inherit_id="account.report_invoice_document">
+
+        <!-- Rename "Reference" to "Customer PO No:" -->
+        <xpath expr="//strong[normalize-space(text())='Reference']" position="replace">
+            <strong>Customer PO No:</strong>
+        </xpath>
+
+    </template>
+
+</odoo>
