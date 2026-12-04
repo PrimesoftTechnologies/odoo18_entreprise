@@ -7,9 +7,7 @@
         <field name="inherit_id" ref="account.view_move_form"/>
         <field name="arch" type="xml">
 
-            <!-- 1. Remove BOTH ref fields from Other Info tab (lazima iwe kwanza) -->
-            <xpath expr="//page[@name='other_info']//field[@name='ref']"
-                   position="replace"/>
+            <!-- 1. Remove from Other Info tab -->
             <xpath expr="//page[@name='other_info']//field[@name='ref']"
                    position="replace"/>
 
