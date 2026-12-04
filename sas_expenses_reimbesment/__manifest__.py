@@ -25,11 +25,6 @@ with Start Date, End Date and Reimbursement (Yes / No) and prints a PDF report.
         'wizard/expense_reimbursement_wizard_views.xml',
         'views/hr_expense_views.xml',
     ],
-    'assets': {
-        'web.assets_backend': [
-            'sas_expenses_reimbesment/static/src/xml/list_buttons.xml',
-        ],
-    },
     'installable': True,
     'application': False,
 }
