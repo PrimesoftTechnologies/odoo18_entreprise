@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_saleorder_document_customer_po"
+              inherit_id="sale.report_saleorder_document">
+
+        <!-- Rename "Your Reference" to "Customer PO No:" -->
+        <xpath expr="//div[@name='informations_reference']/strong" position="replace">
+            <strong>Customer PO No:</strong>
+        </xpath>
+
+    </template>
+
+</odoo>

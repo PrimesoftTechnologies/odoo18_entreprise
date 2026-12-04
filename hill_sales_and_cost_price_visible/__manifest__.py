@@ -19,6 +19,7 @@ on the pricelist form.
         'views/product_views.xml',
         'views/product_pricelist_views.xml',
         'views/sale_order_views.xml', 
+        'views/sale_report_templates.xml',
     ],
     'assets': {
         'web.assets_backend': [

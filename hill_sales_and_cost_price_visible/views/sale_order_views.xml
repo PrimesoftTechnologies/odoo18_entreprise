@@ -13,7 +13,7 @@
 
             <!-- 2. Add below Payment Terms with the new label -->
             <xpath expr="//field[@name='payment_term_id']" position="after">
-                <field name="client_order_ref" string="Customer Reference No:"/>
+                <field name="client_order_ref" string="Customer PO No:"/>
             </xpath>
 
         </field>
