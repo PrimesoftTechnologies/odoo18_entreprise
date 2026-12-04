@@ -1,16 +1,21 @@
+# -*- coding: utf-8 -*-
 from odoo import api, fields, models
 
 
 class ProductPricelist(models.Model):
     _inherit = 'product.pricelist'
 
+    # Typed by the user, never saved to the database
     product_search = fields.Char(string="Search Product", store=False)
 
+    # Filtered view of item_ids, recomputed as the user searches.
+    # Editable: changes are routed back to item_ids in create()/write().
     filtered_item_ids = fields.One2many(
         'product.pricelist.item',
         'pricelist_id',
         string="Filtered Price Rules",
         compute='_compute_filtered_item_ids',
+        readonly=False,
     )
 
     @api.depends('product_search', 'item_ids')
@@ -29,7 +34,27 @@ class ProductPricelist(models.Model):
                 )
             rec.filtered_item_ids = items
 
+    @api.model
+    def _merge_filtered_commands(self, vals):
+        """Route edits made in the filtered list to the real item_ids field."""
+        if 'filtered_item_ids' in vals:
+            commands = vals.pop('filtered_item_ids') or []
+            vals['item_ids'] = list(vals.get('item_ids') or []) + list(commands)
+        return vals
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            self._merge_filtered_commands(vals)
+        return super().create(vals_list)
+
+    def write(self, vals):
+        self._merge_filtered_commands(vals)
+        return super().write(vals)
+
     def action_open_price_rules(self):
+        """Open all price rules of this pricelist in a full list view
+        with a proper search bar, filters and group by."""
         self.ensure_one()
         return {
             'type': 'ir.actions.act_window',

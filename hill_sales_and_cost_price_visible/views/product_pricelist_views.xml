@@ -59,9 +59,9 @@
                        placeholder="Search product name or code..."/>
             </xpath>
 
-            <!-- Filtered list: shown only while searching (read-only) -->
+            <!-- Filtered list: shown only while searching (editable) -->
             <xpath expr="//field[@name='item_ids']" position="before">
-                <field name="filtered_item_ids" nolabel="1" readonly="1"
+                <field name="filtered_item_ids" nolabel="1"
                        invisible="not product_search">
                     <list>
                         <field name="name" string="Apply on"/>
@@ -73,7 +73,7 @@
                 </field>
             </xpath>
 
-            <!-- Normal editable list: hidden while searching -->
+            <!-- Normal list: hidden while searching -->
             <xpath expr="//field[@name='item_ids']" position="attributes">
                 <attribute name="invisible">product_search</attribute>
             </xpath>
