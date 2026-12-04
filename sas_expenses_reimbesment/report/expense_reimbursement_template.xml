@@ -3,55 +3,60 @@
     <template id="report_expense_reimbursement">
         <t t-call="web.html_container">
             <t t-call="web.internal_layout">
-                <div class="page" style="font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; font-size: 12px; color: #1f2937;">
+                <div class="page" style="font-family: 'DejaVu Sans', 'Helvetica Neue', Arial, sans-serif; font-size: 13px; line-height: 1.4; color: #1e293b;">
                     <style>
                         .err-header-box {
-                            border-left: 4px solid #0f766e;
+                            border-left: 5px solid #0f766e;
                             background-color: #f8fafc;
-                            padding: 10px 14px;
-                            margin-bottom: 14px;
-                            border-radius: 0 4px 4px 0;
+                            border-top: 1px solid #e2e8f0;
+                            border-right: 1px solid #e2e8f0;
+                            border-bottom: 1px solid #e2e8f0;
+                            padding: 12px 16px;
+                            margin-bottom: 16px;
+                            border-radius: 0 6px 6px 0;
                         }
                         .err-title {
-                            font-size: 19px;
+                            font-size: 21px;
                             font-weight: 700;
                             color: #0f172a;
-                            margin: 0 0 8px 0;
-                            text-align: left;
+                            margin: 0 0 10px 0;
+                            letter-spacing: 0.2px;
                         }
                         .err-meta-table {
                             width: 100%;
                             border-collapse: collapse;
                         }
                         .err-meta-table td {
-                            padding: 2px 10px 2px 0;
-                            font-size: 12px;
+                            padding: 4px 12px 4px 0;
+                            font-size: 13px;
                             color: #334155;
+                            vertical-align: middle;
                         }
                         .err-meta-label {
-                            font-weight: 600;
-                            color: #0f172a;
+                            font-weight: 700;
+                            color: #0f766e;
                         }
                         table.err-main-table {
                             width: 100%;
                             border-collapse: collapse;
-                            margin-bottom: 16px;
+                            margin-bottom: 18px;
                         }
                         table.err-main-table thead th {
                             background-color: #0f766e;
                             color: #ffffff;
-                            font-weight: 600;
-                            font-size: 11px;
-                            padding: 7px 6px;
+                            font-weight: 700;
+                            font-size: 11.5px;
+                            padding: 8px 6px;
                             border: 1px solid #0f766e;
                             vertical-align: middle;
                         }
                         table.err-main-table tbody td {
-                            padding: 6px;
-                            font-size: 11.5px;
-                            color: #1f2937;
-                            border-bottom: 1px solid #e2e8f0;
-                            vertical-align: top;
+                            padding: 7px 6px;
+                            font-size: 12px;
+                            color: #1e293b;
+                            border-bottom: 1px solid #cbd5e1;
+                            vertical-align: middle;
+                            word-break: break-word;
                         }
                         table.err-main-table tbody tr:nth-child(even) {
                             background-color: #f8fafc;
@@ -60,19 +65,21 @@
                             display: inline-block;
                             background-color: #dcfce7;
                             color: #166534;
-                            font-size: 10.5px;
-                            font-weight: 600;
-                            padding: 2px 8px;
-                            border-radius: 4px;
+                            font-size: 11px;
+                            font-weight: 700;
+                            padding: 2px 9px;
+                            border-radius: 10px;
+                            border: 1px solid #86efac;
                         }
                         .err-badge-no {
                             display: inline-block;
                             background-color: #fef3c7;
                             color: #92400e;
-                            font-size: 10.5px;
-                            font-weight: 600;
-                            padding: 2px 8px;
-                            border-radius: 4px;
+                            font-size: 11px;
+                            font-weight: 700;
+                            padding: 2px 9px;
+                            border-radius: 10px;
+                            border: 1px solid #fcd34d;
                         }
                         table.err-summary-table {
                             width: 100%;
@@ -81,8 +88,8 @@
                             background-color: #f8fafc;
                         }
                         table.err-summary-table td {
-                            padding: 7px 10px;
-                            font-size: 12px;
+                            padding: 8px 12px;
+                            font-size: 13px;
                             border-bottom: 1px solid #e2e8f0;
                         }
                         table.err-summary-table tr:last-child td {
@@ -90,6 +97,7 @@
                             background-color: #0f766e;
                             color: #ffffff;
                             font-weight: 700;
+                            font-size: 13px;
                         }
                     </style>
 
@@ -98,17 +106,21 @@
                         <div class="err-title">Expense Reimbursement Report</div>
                         <table class="err-meta-table">
                             <tr>
-                                <td style="width: 22%;">
-                                    <span class="err-meta-label">From:</span> <span t-out="date_from"/>
+                                <td style="width: 20%;">
+                                    <span class="err-meta-label">From:</span>
+                                    <span t-out="date_from"/>
+                                </td>
+                                <td style="width: 20%;">
+                                    <span class="err-meta-label">To:</span>
+                                    <span t-out="date_to"/>
+                                </td>
+                                <td style="width: 38%;">
+                                    <span class="err-meta-label">Employee:</span>
+                                    <span t-out="employee_name"/>
                                 </td>
                                 <td style="width: 22%;">
-                                    <span class="err-meta-label">To:</span> <span t-out="date_to"/>
-                                </td>
-                                <td style="width: 34%;">
-                                    <span class="err-meta-label">Employee:</span> <span t-out="employee_name"/>
-                                </td>
-                                <td style="width: 22%;">
-                                    <span class="err-meta-label">Status:</span> <span t-out="status_label"/>
+                                    <span class="err-meta-label">Status:</span>
+                                    <span t-out="status_label"/>
                                 </td>
                             </tr>
                         </table>
@@ -120,13 +132,13 @@
                             <tr>
                                 <th class="text-center" style="width: 4%;">#</th>
                                 <th style="width: 10%;">Date</th>
-                                <th style="width: 21%;">Description</th>
-                                <th style="width: 12%;">Clearance Record</th>
+                                <th style="width: 19%;">Description</th>
+                                <th style="width: 13%;">Clearance Record</th>
                                 <th style="width: 15%;">Employee</th>
                                 <th style="width: 13%;">Control No.</th>
                                 <th class="text-center" style="width: 8%;">Reimbursed</th>
                                 <th style="width: 8%;">Paid By</th>
-                                <th class="text-end" style="width: 9%;">Total</th>
+                                <th class="text-end" style="width: 14%;">Total</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -159,7 +171,7 @@
 
                     <!-- Summary Block -->
                     <div class="row justify-content-end" style="page-break-inside: avoid;">
-                        <div class="col-5">
+                        <div class="col-6">
                             <table class="err-summary-table">
                                 <tr>
                                     <td><strong>Number of expenses</strong></td>
