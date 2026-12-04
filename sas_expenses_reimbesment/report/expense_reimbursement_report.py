@@ -1,35 +1,40 @@
-from collections import OrderedDict
-
-from odoo import api, models, _
+from odoo import api, models
 
 
-class ReportExpenseReimbursement(models.AbstractModel):
+class ExpenseReimbursementReport(models.AbstractModel):
     _name = 'report.sas_expenses_reimbesment.report_expense_reimbursement'
-    _description = 'Expense Reimbursement Report'
+    _description = 'Expense Reimbursement PDF Report'
 
     @api.model
     def _get_report_values(self, docids, data=None):
         data = data or {}
-        ids = data.get('expense_ids') or docids
-        expenses = self.env['hr.expense'].browse(ids).exists()
+        form = data.get('form', {})
+        expense_ids = form.get('expense_ids') or docids or []
+        docs = self.env['hr.expense'].browse(expense_ids)
 
-        totals = OrderedDict()
-        for exp in expenses:
-            cur = exp.currency_id
-            totals[cur] = totals.get(cur, 0.0) + exp.total_amount
-        totals_list = [{'currency': c, 'amount': a} for c, a in totals.items()]
+        status_map = {
+            'all': 'All',
+            'yes': 'Already Reimbursed (Yes)',
+            'no': 'Not Reimbursed (No)',
+        }
+        reimb_key = form.get('reimbursement', 'all')
 
-        reimbursement = data.get('reimbursement', 'yes')
-        status_label = (_("Not yet reimbursed") if reimbursement == 'yes'
-                        else _("Already reimbursed"))
+        totals_by_currency = {}
+        for rec in docs:
+            curr = rec.currency_id or rec.company_id.currency_id
+            if curr:
+                amount = rec.total_amount if 'total_amount' in rec._fields else 0.0
+                totals_by_currency.setdefault(curr.id, {'currency': curr, 'amount': 0.0})
+                totals_by_currency[curr.id]['amount'] += amount
+
         return {
-            'doc_ids': expenses.ids,
+            'doc_ids': docs.ids,
             'doc_model': 'hr.expense',
-            'docs': expenses,
-            'data': data,
-            'date_from': data.get('date_from'),
-            'date_to': data.get('date_to'),
-            'status_label': status_label,
-            'totals': totals_list,
-            'count': len(expenses),
+            'docs': docs,
+            'date_from': form.get('date_from') or '-',
+            'date_to': form.get('date_to') or '-',
+            'customer_name': form.get('partner_name') or 'All Customers',
+            'status_label': status_map.get(reimb_key, 'All'),
+            'count': len(docs),
+            'totals': list(totals_by_currency.values()),
         }
