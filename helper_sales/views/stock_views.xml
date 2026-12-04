@@ -73,9 +73,6 @@
                         class="btn-secondary"
                         invisible="hide_cost_share or not product_id"/>
             </xpath>
-            <xpath expr="//field[@name='cost_share']" position="attributes">
-                <attribute name="invisible">hide_cost_share</attribute>
-            </xpath>
         </field>
     </record>
 </odoo>
