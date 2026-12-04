@@ -59,12 +59,12 @@
                        placeholder="Search product name or code..."/>
             </xpath>
 
-            <!-- Filtered list: shown only while searching (editable) -->
+            <!-- Filtered list: shown only while searching (opens form popup on click) -->
             <xpath expr="//field[@name='item_ids']" position="before">
                 <field name="filtered_item_ids" nolabel="1"
                        invisible="not product_search">
-                    <list editable="bottom" create="0" delete="0">
-                        <field name="name" string="Apply on" readonly="1"/>
+                    <list create="0" delete="0">
+                        <field name="name" string="Apply on"/>
                         <field name="price"/>
                         <field name="min_quantity"/>
                         <field name="date_start"/>
