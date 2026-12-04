@@ -43,27 +43,24 @@
         </field>
     </record>
 
-    <!-- Pricelist form: inline search + button -->
+    <!-- Pricelist form: header button + header search bar -->
     <record id="product_pricelist_view_inherit_search" model="ir.ui.view">
         <field name="name">product.pricelist.form.inherit.product.search</field>
         <field name="model">product.pricelist</field>
         <field name="inherit_id" ref="product.product_pricelist_view"/>
         <field name="arch" type="xml">
 
-            <!-- Button in the header (next to Print) -->
+            <!-- Header: Search Price Rules button + search bar (next to Print) -->
             <xpath expr="//header" position="inside">
                 <button name="action_open_price_rules" type="object"
                         string="Search Price Rules" class="btn-secondary"/>
+                <field name="product_search" nolabel="1"
+                       class="o_pricelist_product_search"
+                       placeholder="Search product name or code..."/>
             </xpath>
 
-            <!-- Inline search box above the price rules list -->
+            <!-- Filtered list: shown only while searching (read-only) -->
             <xpath expr="//field[@name='item_ids']" position="before">
-                <div class="mb-2" style="max-width: 450px;">
-                    <field name="product_search" nolabel="1"
-                           placeholder="🔍 Search product name or code, then press Enter..."/>
-                </div>
-
-                <!-- Filtered list: shown only while searching (read-only) -->
                 <field name="filtered_item_ids" nolabel="1" readonly="1"
                        invisible="not product_search">
                     <list>
