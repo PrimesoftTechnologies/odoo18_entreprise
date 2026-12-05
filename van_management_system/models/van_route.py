@@ -73,9 +73,85 @@ class VanRoute(models.Model):
         for route in self:
             route.total_expected_revenue = sum(route.product_line_ids.mapped("expected_revenue"))
 
+    # ------------------------------------------------------------------
+    # BLOCK NEW ROUTE WHILE PREVIOUS POS SESSION IS NOT CLOSED
+    # ------------------------------------------------------------------
+    @api.model
+    def _get_van_open_pos_sessions(self, van, exclude_routes=None):
+        """Return every POS session of this van that is not yet closed.
+
+        Covers: the POS config(s) linked to the van, and the sessions
+        attached to any previous route of the van.
+        """
+        Session = self.env["pos.session"].sudo()
+        config_ids = set()
+        if van.van_pos_config_id:
+            config_ids.add(van.van_pos_config_id.id)
+        config_ids |= set(
+            self.env["pos.config"].sudo().search([
+                ("is_van_pos", "=", True),
+                ("van_id", "=", van.id),
+            ]).ids
+        )
+
+        sessions = Session.browse()
+        if config_ids:
+            sessions |= Session.search([
+                ("config_id", "in", list(config_ids)),
+                ("state", "!=", "closed"),
+            ])
+
+        route_domain = [("van_id", "=", van.id)]
+        if exclude_routes:
+            route_domain.append(("id", "not in", exclude_routes.ids))
+        previous_routes = self.sudo().search(route_domain)
+        sessions |= previous_routes.mapped("pos_session_ids").filtered(
+            lambda s: s.state != "closed"
+        )
+        return sessions
+
+    @api.model
+    def _check_van_can_start_new_route(self, van, exclude_routes=None):
+        """Raise UserError if the van still has an unfinished route or a POS
+        session that has not been closed."""
+        if not van:
+            return True
+
+        domain = [
+            ("van_id", "=", van.id),
+            ("state", "=", "in_progress"),
+        ]
+        if exclude_routes:
+            domain.append(("id", "not in", exclude_routes.ids))
+        active_route = self.sudo().search(domain, limit=1)
+        if active_route:
+            raise UserError(_(
+                "Van %(van)s already has an active route (%(route)s). "
+                "Complete that route and close its POS session before "
+                "starting another route.",
+                van=van.display_name,
+                route=active_route.name,
+            ))
+
+        open_sessions = self._get_van_open_pos_sessions(van, exclude_routes)
+        if open_sessions:
+            raise UserError(_(
+                "You cannot start a new route for van %(van)s because the "
+                "previous POS session is not closed yet: %(sessions)s.\n"
+                "Please close the POS session first (Close Register), then "
+                "try again.",
+                van=van.display_name,
+                sessions=", ".join(open_sessions.mapped("name")),
+            ))
+        return True
+
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
+            if vals.get("state") == "in_progress" and vals.get("van_id"):
+                self._check_van_can_start_new_route(
+                    self.env["fleet.vehicle"].browse(vals["van_id"])
+                )
             if not vals.get("name") or vals.get("name") == _("New"):
                 vals["name"] = self.env["ir.sequence"].next_by_code("van.route") or _("New")
             if not vals.get("company_id"):
@@ -86,6 +162,7 @@ class VanRoute(models.Model):
         for route in self:
             if route.state != "draft":
                 raise UserError(_("Only Draft routes can be started."))
+            self._check_van_can_start_new_route(route.van_id, exclude_routes=route)
             route.state = "in_progress"
         return True
 
@@ -94,11 +171,28 @@ class VanRoute(models.Model):
         if not self.pos_config_id:
             raise UserError(_("No POS Configuration is linked to this Van! Please configure it in the Fleet settings."))
         
+        if self.state != "in_progress":
+            raise UserError(_("Start the route first before opening the POS session."))
+
         # Tafuta session iliyo wazi au fungua mpya kwa ajili ya salesman au config hii
         session = self.env['pos.session'].search([
             ('config_id', '=', self.pos_config_id.id),
             ('state', 'in', ('opening_control', 'opened', 'new'))
         ], limit=1)
+
+        # Session iliyo wazi ikiwa ya route nyingine -> usiichanganye
+        if session:
+            other_route = self.sudo().search([
+                ('id', '!=', self.id),
+                ('pos_session_ids', 'in', session.id),
+            ], limit=1)
+            if other_route:
+                raise UserError(_(
+                    "POS session %(session)s is still open and belongs to route %(route)s. "
+                    "Close that POS session first before using this van on another route.",
+                    session=session.name,
+                    route=other_route.name,
+                ))
 
         if not session:
             session = self.env['pos.session'].create({

@@ -342,6 +342,9 @@ class VanStockTransfer(models.Model):
 
     def action_start_route(self):
         self.ensure_one()
+        # Block early (before the wizard opens) if the van still has an
+        # active route or an unclosed POS session.
+        self.env["van.route"]._check_van_can_start_new_route(self.van_id)
         return {
             "type": "ir.actions.act_window",
             "name": _("Start Route Details"),
@@ -488,6 +491,8 @@ class VanRouteStartWizard(models.TransientModel):
         self.ensure_one()
         transfer = self.transfer_id
         if transfer:
+            # Re-check here too (wizard may have stayed open while state changed)
+            self.env["van.route"]._check_van_can_start_new_route(transfer.van_id)
             transfer.write({
                 "route_start_location": self.route_start_location,
                 "route_start_date": self.route_start_date,
