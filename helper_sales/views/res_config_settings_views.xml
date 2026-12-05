@@ -30,7 +30,12 @@
             <xpath expr="//form" position="inside">
                 <app string="Helper Sales" name="helper_sales">
                     <block title="Payment Rules">
+                        <setting string="Restrict Unfinished Payments"
+                                 help="Enable this option to block a new payment when a customer has a Draft / In Process payment older than the allowed time.">
+                            <field name="payment_pending_enabled"/>
+                        </setting>
                         <setting string="Time allowed for an unfinished payment"
+                                 invisible="not payment_pending_enabled"
                                  help="A customer with a Draft / In Process payment older than this time cannot get a new payment until the old one is completed.">
                             <div class="content-group">
                                 <div class="row mt8">
