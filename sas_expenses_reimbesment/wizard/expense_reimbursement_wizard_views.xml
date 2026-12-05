@@ -9,7 +9,7 @@
                     <group>
                         <field name="date_from"/>
                         <field name="date_to"/>
-                        <field name="employee_id" options="{'no_create': True}"/>
+                        <field name="partner_id" string="Customer" options="{'no_create': True}"/>
                     </group>
                     <group>
                         <field name="reimbursement" widget="radio"/>

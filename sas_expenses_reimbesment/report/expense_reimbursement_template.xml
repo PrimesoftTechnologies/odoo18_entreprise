@@ -115,8 +115,8 @@
                                     <span t-out="date_to"/>
                                 </td>
                                 <td style="width: 38%;">
-                                    <span class="err-meta-label">Employee:</span>
-                                    <span t-out="employee_name"/>
+                                    <span class="err-meta-label">Customer:</span>
+                                    <span t-out="customer_name"/>
                                 </td>
                                 <td style="width: 22%;">
                                     <span class="err-meta-label">Status:</span>
@@ -134,7 +134,7 @@
                                 <th style="width: 10%;">Date</th>
                                 <th style="width: 19%;">Description</th>
                                 <th style="width: 13%;">Clearance Record</th>
-                                <th style="width: 15%;">Employee</th>
+                                <th style="width: 15%;">Customer</th>
                                 <th style="width: 13%;">Control No.</th>
                                 <th class="text-center" style="width: 8%;">Reimbursed</th>
                                 <th style="width: 8%;">Paid By</th>
@@ -150,7 +150,9 @@
                                     <td>
                                         <span t-if="'clearance_record_id' in o._fields" t-field="o.clearance_record_id"/>
                                     </td>
-                                    <td><span t-field="o.employee_id"/></td>
+                                    <td>
+                                        <span t-if="'clearance_partner_id' in o._fields" t-field="o.clearance_partner_id"/>
+                                    </td>
                                     <td>
                                         <span t-if="'control_number' in o._fields" t-field="o.control_number"/>
                                     </td>

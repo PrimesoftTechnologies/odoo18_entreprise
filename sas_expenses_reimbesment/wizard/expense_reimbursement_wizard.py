@@ -7,7 +7,7 @@ class SasExpenseReimbursementWizard(models.TransientModel):
 
     date_from = fields.Date(string='Date From')
     date_to = fields.Date(string='Date To')
-    employee_id = fields.Many2one('hr.employee', string='Employee')
+    partner_id = fields.Many2one('res.partner', string='Customer')
     reimbursement = fields.Selection(
         [
             ('all', 'All'),
@@ -23,15 +23,21 @@ class SasExpenseReimbursementWizard(models.TransientModel):
         self.ensure_one()
         domain = []
 
-        # Tumia active_ids tu ikiwa mtumiaji hachagui employee/date/reimbursement mpya
-        # au ikiwa unataka kuchuja ndani ya zilizochaguliwa
         active_ids = self.env.context.get('active_ids')
         active_model = self.env.context.get('active_model')
-        if active_model == 'hr.expense' and active_ids and not self.employee_id and not self.date_from and not self.date_to and self.reimbursement == 'all':
+        if (
+            active_model == 'hr.expense'
+            and active_ids
+            and not self.partner_id
+            and not self.date_from
+            and not self.date_to
+            and self.reimbursement == 'all'
+        ):
             domain.append(('id', 'in', active_ids))
 
-        if self.employee_id:
-            domain.append(('employee_id', '=', self.employee_id.id))
+        if self.partner_id:
+            if 'clearance_partner_id' in self.env['hr.expense']._fields:
+                domain.append(('clearance_partner_id', '=', self.partner_id.id))
 
         if self.date_from:
             domain.append(('date', '>=', self.date_from))
@@ -55,8 +61,8 @@ class SasExpenseReimbursementWizard(models.TransientModel):
             'form': {
                 'date_from': self.date_from,
                 'date_to': self.date_to,
-                'employee_id': self.employee_id.id,
-                'employee_name': self.employee_id.name or '',
+                'partner_id': self.partner_id.id,
+                'customer_name': self.partner_id.display_name or '',
                 'reimbursement': self.reimbursement,
                 'expense_ids': expenses.ids,
             },

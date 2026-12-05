@@ -33,7 +33,7 @@ class ExpenseReimbursementReport(models.AbstractModel):
             'docs': docs,
             'date_from': form.get('date_from') or '-',
             'date_to': form.get('date_to') or '-',
-            'employee_name': form.get('employee_name') or 'All Employees',
+            'customer_name': form.get('customer_name') or 'All Customers',
             'status_label': status_map.get(reimb_key, 'All'),
             'count': len(docs),
             'totals': list(totals_by_currency.values()),
