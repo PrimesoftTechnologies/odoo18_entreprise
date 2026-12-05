@@ -6,14 +6,14 @@
         <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//block[@name='product_setting_container']" position="inside">
-                <setting id="generate_product_references_setting" 
+                <setting id="generate_product_references_setting"
                          help="Generate Internal Reference for all existing products based on the category's Short Code and Prefix.">
                     <div class="content-group">
                         <div class="mt16">
-                            <button name="action_generate_product_references" 
-                                    type="object" 
-                                    string="Generate Product References" 
-                                    class="btn-primary" 
+                            <button name="action_generate_product_references"
+                                    type="object"
+                                    string="Generate Product References"
+                                    class="btn-primary"
                                     confirm="Are you sure you want to generate codes for all products without an Internal Reference?"/>
                         </div>
                     </div>
@@ -22,35 +22,46 @@
         </field>
     </record>
 
+    <!-- Payment Rules ndani ya Accounting -> Configuration -> Settings -->
+    <record id="res_config_settings_view_form_inherit_account_payment_rules" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.account.payment.rules</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <block title="Payment Rules" name="helper_sales_payment_rules_block">
+                    <setting string="Restrict Unfinished Payments"
+                             help="Enable this option to block a new payment when a customer has an unfinished payment past the allowed time.">
+                        <field name="payment_pending_enabled"/>
+                    </setting>
+                    <setting string="Time allowed for an unfinished payment"
+                             invisible="not payment_pending_enabled"
+                             help="A customer with a Draft / In Process payment older than this time cannot get a new payment until the old one is completed.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <div class="col-3">
+                                    <field name="payment_pending_days"/>
+                                </div>
+                                <div class="col-4">
+                                    <field name="payment_pending_unit"/>
+                                </div>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Helper Sales Settings -->
     <record id="res_config_settings_view_form_helper_sales_payment" model="ir.ui.view">
         <field name="name">res.config.settings.view.form.helper.sales.payment</field>
         <field name="model">res.config.settings</field>
         <field name="inherit_id" ref="base.res_config_settings_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//form" position="inside">
-                <app string="Helper Sales" name="helper_sales">
-                    <block title="Payment Rules">
-                        <setting string="Restrict Unfinished Payments"
-                                 help="Enable this option to block a new payment when a customer has a Draft / In Process payment older than the allowed time.">
-                            <field name="payment_pending_enabled"/>
-                        </setting>
-                        <setting string="Time allowed for an unfinished payment"
-                                 invisible="not payment_pending_enabled"
-                                 help="A customer with a Draft / In Process payment older than this time cannot get a new payment until the old one is completed.">
-                            <div class="content-group">
-                                <div class="row mt8">
-                                    <div class="col-3">
-                                        <field name="payment_pending_days"/>
-                                    </div>
-                                    <div class="col-4">
-                                        <field name="payment_pending_unit"/>
-                                    </div>
-                                </div>
-                            </div>
-                        </setting>
-                    </block>
-                    
-                    <!-- Sehemu mpya ya kuweka Account Reviewers kwenye Settings za Helper Sales -->
+                <app string="Payment Restriction" name="helper_sales">
+                    <!-- Sehemu ya kuweka Account Reviewers kwenye Settings za Helper Sales -->
                     <block title="Bank Reconciliation Reviewers">
                         <setting string="Authorized Reviewers"
                                  help="Select the users who are authorized to click the Review button on journal entries.">
