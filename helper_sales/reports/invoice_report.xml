@@ -260,14 +260,15 @@
     <template id="stock_report_delivery_aggregated_move_lines_inherit_amount_ratio"
               inherit_id="stock.stock_report_delivery_aggregated_move_lines">
         <xpath expr="//tr" position="inside">
-            <t t-set="picking_obj" t-value="o if 'o' in dir() and o else (doc if 'doc' in dir() and doc else False)"/>
-            <td t-if="picking_obj and picking_obj.company_id.use_amount_ratio"
+            <td t-if="o and o.company_id.use_amount_ratio"
                 name="td_sml_agg_amount_ratio_kg"
                 class="text-end"
                 style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
-                <t t-set="matched_move" t-value="picking_obj.move_ids.filtered(lambda m: m.product_id and (m.product_id.display_name == line or m.product_id.name == line or m.product_id.default_code and m.product_id.default_code in line))[:1]"/>
-                <t t-if="not matched_move and len(picking_obj.move_ids) == 1">
-                    <t t-set="matched_move" t-value="picking_obj.move_ids[:1]"/>
+                <t t-set="agg_item" t-value="aggregated_lines.get(line) if aggregated_lines and line in aggregated_lines else False"/>
+                <t t-set="agg_prod" t-value="agg_item.get('product') if isinstance(agg_item, dict) else False"/>
+                <t t-set="matched_move" t-value="o.move_ids.filtered(lambda m: m.product_id and (agg_prod and m.product_id.id == agg_prod.id or m.product_id.display_name == line or m.product_id.name == line or (m.product_id.default_code and m.product_id.default_code in line)))[:1]"/>
+                <t t-if="not matched_move and len(o.move_ids) == 1">
+                    <t t-set="matched_move" t-value="o.move_ids[:1]"/>
                 </t>
                 <t t-if="matched_move">
                     <span t-field="matched_move.amount_ratio_total"/>
@@ -282,12 +283,11 @@
     <template id="stock_report_delivery_has_serial_move_line_inherit_amount_ratio"
               inherit_id="stock.stock_report_delivery_has_serial_move_line">
         <xpath expr="." position="inside">
-            <t t-set="picking_obj" t-value="o if 'o' in dir() and o else (doc if 'doc' in dir() and doc else False)"/>
-            <td t-if="picking_obj and picking_obj.company_id.use_amount_ratio"
+            <td t-if="o and o.company_id.use_amount_ratio"
                 name="td_sml_serial_amount_ratio_kg"
                 class="text-end"
                 style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
-                <t t-set="matched_move" t-value="move_line.move_id if 'move_line' in dir() and move_line and move_line.move_id else picking_obj.move_ids[:1]"/>
+                <t t-set="matched_move" t-value="move_line.move_id if move_line and move_line.move_id else o.move_ids[:1]"/>
                 <t t-if="matched_move">
                     <span t-field="matched_move.amount_ratio_total"/>
                     <span t-if="matched_move.amount_ratio_uom_id" t-field="matched_move.amount_ratio_uom_id.name" style="margin-left: 3px;"/>
