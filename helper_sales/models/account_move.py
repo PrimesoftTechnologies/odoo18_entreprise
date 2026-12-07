@@ -269,6 +269,67 @@ class AccountMove(models.Model):
 class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
 
+    amount_ratio_total = fields.Float(
+        string="Amount Ratio",
+        digits="Stock Weight",
+        compute="_compute_amount_ratio_total",
+        store=True,
+        help="Total amount ratio in kg calculated from Quantity and product Amount Ratio.",
+    )
+    amount_ratio_uom_id = fields.Many2one(
+        comodel_name="uom.uom",
+        string="Ratio UoM",
+        compute="_compute_amount_ratio_uom_id",
+        store=True,
+    )
+
+    @api.depends("product_id", "product_id.amount_ratio_uom_id", "move_id.move_type")
+    def _compute_amount_ratio_uom_id(self):
+        kg_uom = self.env.ref("uom.product_uom_kgm", raise_if_not_found=False)
+        if not kg_uom:
+            kg_uom = self.env["uom.uom"].search([("name", "=ilike", "kg")], limit=1)
+        for line in self:
+            if line.display_type in NON_ACCOUNTING_DISPLAY_TYPES or not line.product_id:
+                line.amount_ratio_uom_id = False
+            else:
+                line.amount_ratio_uom_id = line.product_id.amount_ratio_uom_id or kg_uom
+
+    @api.depends(
+        "product_id",
+        "product_id.amount_ratio",
+        "product_id.amount_ratio_uom_id",
+        "quantity",
+        "move_id.company_id",
+        "move_id.company_id.use_amount_ratio",
+    )
+    def _compute_amount_ratio_total(self):
+        kg_uom = self.env.ref("uom.product_uom_kgm", raise_if_not_found=False)
+        for line in self:
+            company = line.move_id.company_id or self.env.company
+            if (
+                line.display_type in NON_ACCOUNTING_DISPLAY_TYPES
+                or not line.product_id
+                or not company.use_amount_ratio
+            ):
+                line.amount_ratio_total = 0.0
+                continue
+
+            if 'sale_line_ids' in line._fields and line.sale_line_ids:
+                sale_lines = line.sale_line_ids.filtered(lambda sol: sol.product_id == line.product_id)
+                if sale_lines and line.quantity == sum(sale_lines.mapped("product_uom_qty")):
+                    line.amount_ratio_total = sum(sale_lines.mapped("amount_ratio_total"))
+                    continue
+
+            ratio = line.product_id.amount_ratio or 0.0
+            qty = line.quantity or 0.0
+            total = qty * ratio
+
+            ratio_uom = line.product_id.amount_ratio_uom_id
+            if ratio_uom and kg_uom and ratio_uom != kg_uom and ratio_uom.category_id == kg_uom.category_id:
+                total = ratio_uom._compute_quantity(total, kg_uom, round=False)
+
+            line.amount_ratio_total = total
+
     @api.onchange('account_id')
     def _onchange_account_id_analytic(self):
         """ Inavuta Analytic Account kutoka kwenye Chart of Account (analytic_account_id) kiotomatiki """
