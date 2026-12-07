@@ -60,7 +60,7 @@
                                             name="th_amount_ratio_kg"
                                             class="text-end"
                                             style="width: 20%; padding: 8px 10px; border: 1px solid #008784; font-weight: 600;">
-                                            <span>Amount Ratio (kg)</span>
+                                            <span>Weight</span>
                                         </th>
                                     </tr>
                                 </thead>
@@ -225,7 +225,7 @@
                 name="th_amount_ratio_kg"
                 class="text-end"
                 style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
-                <span>Amount Ratio</span>
+                <span>Weight</span>
             </th>
         </xpath>
 
@@ -251,7 +251,7 @@
                 name="th_sml_amount_ratio_kg"
                 class="text-end"
                 style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
-                <span>Amount Ratio</span>
+                <span>Weight</span>
             </th>
         </xpath>
     </template>
@@ -305,7 +305,7 @@
                 name="th_amount_ratio_kg"
                 class="text-end"
                 style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
-                <span>Amount Ratio</span>
+                <span>Weight</span>
             </th>
         </xpath>
 

@@ -19,7 +19,7 @@ class StockPicking(models.Model):
         string='Company Uses Amount Ratio',
     )
     amount_ratio_total = fields.Float(
-        string='Amount Ratio',
+        string='Weight',
         digits='Stock Weight',
         compute='_compute_amount_ratio_total',
         store=True,
