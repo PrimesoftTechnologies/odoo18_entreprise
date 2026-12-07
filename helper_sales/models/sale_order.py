@@ -174,6 +174,41 @@ class SaleOrder(models.Model):
         return super().action_view_invoice(invoices)
 
 
+class SaleOrderLine(models.Model):
+    _inherit = "sale.order.line"
+
+    amount_ratio_total = fields.Float(
+        string="Amount Ratio (kg)",
+        digits="Stock Weight",
+        compute="_compute_amount_ratio_total",
+        store=True,
+        help="Total amount ratio in kg calculated as Quantity multiplied by product Amount Ratio.",
+    )
+
+    @api.depends(
+        "product_id",
+        "product_id.amount_ratio",
+        "product_id.amount_ratio_uom_id",
+        "product_uom_qty",
+    )
+    def _compute_amount_ratio_total(self):
+        kg_uom = self.env.ref("uom.product_uom_kgm", raise_if_not_found=False)
+        for line in self:
+            if line.display_type or not line.product_id:
+                line.amount_ratio_total = 0.0
+                continue
+
+            ratio = line.product_id.amount_ratio or 0.0
+            qty = line.product_uom_qty or 0.0
+            total = qty * ratio
+
+            ratio_uom = line.product_id.amount_ratio_uom_id
+            if ratio_uom and kg_uom and ratio_uom != kg_uom and ratio_uom.category_id == kg_uom.category_id:
+                total = ratio_uom._compute_quantity(total, kg_uom, round=False)
+
+            line.amount_ratio_total = total
+
+
 class SaleAdvancePaymentInv(models.TransientModel):
     _inherit = 'sale.advance.payment.inv'
 

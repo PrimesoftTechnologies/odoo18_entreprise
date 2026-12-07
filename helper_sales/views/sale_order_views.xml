@@ -19,6 +19,13 @@
                 <field name="region_id" readonly="state not in ['draft', 'sent']"/>
             </xpath>
 
+            <xpath expr="//field[@name='order_line']/list//field[@name='product_uom_qty']" position="after">
+                <field name="amount_ratio_total"
+                       string="Amount Ratio (kg)"
+                       readonly="1"
+                       optional="show"/>
+            </xpath>
+
             <xpath expr="//field[@name='order_line']/list//field[@name='price_unit']" position="attributes">
                 <attribute name="readonly">1</attribute>
             </xpath>
