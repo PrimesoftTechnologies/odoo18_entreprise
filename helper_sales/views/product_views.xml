@@ -22,7 +22,7 @@
         <field name="arch" type="xml">
             <xpath expr="//page[@name='inventory']//field[@name='purchase_request']" position="after">
                 <label for="amount_ratio"
-                       string="Amount Ratio"
+                       string="Ordered Weight"
                        invisible="company_id and not company_id.use_amount_ratio"/>
                 <div class="o_row"
                      invisible="company_id and not company_id.use_amount_ratio">
