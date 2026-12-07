@@ -305,7 +305,7 @@
                 name="th_amount_ratio_kg"
                 class="text-end"
                 style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
-                <span>Weight</span>
+                <span>Ordered Weight</span>
             </th>
         </xpath>
 
