@@ -270,7 +270,7 @@ class AccountMoveLine(models.Model):
     _inherit = "account.move.line"
 
     amount_ratio_total = fields.Float(
-        string="Weight",
+        string="Ordered Weight",
         digits="Stock Weight",
         compute="_compute_amount_ratio_total",
         store=True,

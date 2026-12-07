@@ -16,14 +16,14 @@ class StockPicking(models.Model):
 
     company_use_amount_ratio = fields.Boolean(
         related='company_id.use_amount_ratio',
-        string='Company Uses Amount Ratio',
+        string='Company Uses Ordered Weight',
     )
     amount_ratio_total = fields.Float(
-        string='Weight',
+        string='Ordered Weight',
         digits='Stock Weight',
         compute='_compute_amount_ratio_total',
         store=True,
-        help='Total amount ratio across all move lines in this picking.',
+        help='Total ordered weight across all move lines in this picking.',
     )
     amount_ratio_uom_id = fields.Many2one(
         comodel_name='uom.uom',
