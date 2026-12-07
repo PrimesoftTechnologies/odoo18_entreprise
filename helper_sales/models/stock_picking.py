@@ -14,10 +14,60 @@ class StockPicking(models.Model):
         compute='_compute_car_id', store=True, readonly=False, tracking=True,
     )
 
+    company_use_amount_ratio = fields.Boolean(
+        related='company_id.use_amount_ratio',
+        string='Company Uses Amount Ratio',
+    )
+    amount_ratio_total = fields.Float(
+        string='Amount Ratio',
+        digits='Stock Weight',
+        compute='_compute_amount_ratio_total',
+        store=True,
+        help='Total amount ratio across all move lines in this picking.',
+    )
+    amount_ratio_uom_id = fields.Many2one(
+        comodel_name='uom.uom',
+        string='Ratio UoM',
+        compute='_compute_amount_ratio_uom_id',
+        store=True,
+    )
+
     @api.depends('sale_id.car_id')
     def _compute_car_id(self):
         for picking in self:
             picking.car_id = picking.sale_id.car_id or picking.car_id
+
+    @api.depends(
+        'move_ids',
+        'move_ids.amount_ratio_uom_id',
+        'company_id',
+        'company_id.use_amount_ratio',
+    )
+    def _compute_amount_ratio_uom_id(self):
+        kg_uom = self.env.ref('uom.product_uom_kgm', raise_if_not_found=False)
+        if not kg_uom:
+            kg_uom = self.env['uom.uom'].search([('name', '=ilike', 'kg')], limit=1)
+        for picking in self:
+            company = picking.company_id or self.env.company
+            if not company.use_amount_ratio:
+                picking.amount_ratio_uom_id = False
+                continue
+            uoms = picking.move_ids.mapped('amount_ratio_uom_id').filtered(lambda u: u)
+            picking.amount_ratio_uom_id = uoms[:1].id if uoms else (kg_uom.id if kg_uom else False)
+
+    @api.depends(
+        'move_ids',
+        'move_ids.amount_ratio_total',
+        'company_id',
+        'company_id.use_amount_ratio',
+    )
+    def _compute_amount_ratio_total(self):
+        for picking in self:
+            company = picking.company_id or self.env.company
+            if not company.use_amount_ratio:
+                picking.amount_ratio_total = 0.0
+                continue
+            picking.amount_ratio_total = sum(picking.move_ids.mapped('amount_ratio_total'))
 
     # ---- Rule: Return needs signed delivery slip attached before validating ----------------
     def _check_signed_delivery_slip_attached(self):

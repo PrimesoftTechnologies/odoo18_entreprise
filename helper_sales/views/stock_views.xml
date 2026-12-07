@@ -1,6 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <!-- Transfers: Car Number + Analytic Distribution (Internal Transfer lines) -->
+    <!-- Delivery Orders / Transfers List View: Amount Ratio -->
+    <record id="view_picking_tree_inherit_amount_ratio" model="ir.ui.view">
+        <field name="name">stock.picking.list.inherit.amount.ratio</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list//field[@name='state']" position="before">
+                <field name="company_use_amount_ratio" column_invisible="1"/>
+                <field name="amount_ratio_total"
+                       string="Amount Ratio"
+                       optional="show"
+                       sum="Total Amount Ratio"
+                       column_invisible="not company_use_amount_ratio"/>
+                <field name="amount_ratio_uom_id"
+                       string="Ratio UoM"
+                       optional="show"
+                       column_invisible="not company_use_amount_ratio"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Transfers: Car Number + Analytic Distribution (Internal Transfer lines) + Amount Ratio -->
     <record id="view_picking_form_helper_sales" model="ir.ui.view">
         <field name="name">stock.picking.form.helper.sales</field>
         <field name="model">stock.picking</field>
