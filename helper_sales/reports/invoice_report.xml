@@ -260,7 +260,22 @@
                 name="td_sml_amount_ratio_kg"
                 class="text-end"
                 style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
-                <t t-set="matched_move" t-value="o.move_ids.filtered(lambda m: m.product_id.id == (move_line.product_id.id if 'move_line' in dir() and move_line else (aggregated_lines[line]['product'].id if 'aggregated_lines' in dir() and 'line' in dir() and line in aggregated_lines else 0)))[:1]"/>
+                <t t-set="target_prod_id" t-value="False"/>
+                <t t-if="'move_line' in dir() and move_line and move_line.product_id">
+                    <t t-set="target_prod_id" t-value="move_line.product_id.id"/>
+                </t>
+                <t t-elif="'aggregated_lines' in dir() and 'line' in dir() and aggregated_lines and line in aggregated_lines and isinstance(aggregated_lines[line], dict) and aggregated_lines[line].get('product')">
+                    <t t-set="target_prod_id" t-value="aggregated_lines[line]['product'].id"/>
+                </t>
+
+                <t t-set="matched_move" t-value="o.move_ids.filtered(lambda m: target_prod_id and m.product_id.id == target_prod_id)[:1]"/>
+                <t t-if="not matched_move and 'line' in dir() and isinstance(line, str)">
+                    <t t-set="matched_move" t-value="o.move_ids.filtered(lambda m: m.product_id.display_name == line or m.product_id.name == line)[:1]"/>
+                </t>
+                <t t-if="not matched_move and len(o.move_ids) == 1">
+                    <t t-set="matched_move" t-value="o.move_ids[:1]"/>
+                </t>
+
                 <t t-if="matched_move">
                     <span t-field="matched_move.amount_ratio_total"/>
                     <span t-if="matched_move.amount_ratio_uom_id" t-field="matched_move.amount_ratio_uom_id.name" style="margin-left: 3px;"/>
