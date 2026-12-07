@@ -7,16 +7,13 @@
         <field name="inherit_id" ref="stock.vpicktree"/>
         <field name="arch" type="xml">
             <xpath expr="//list//field[@name='state']" position="before">
-                <field name="company_use_amount_ratio" column_invisible="1"/>
                 <field name="amount_ratio_total"
                        string="Amount Ratio"
                        optional="show"
-                       sum="Total Amount Ratio"
-                       column_invisible="not company_use_amount_ratio"/>
+                       sum="Total Amount Ratio"/>
                 <field name="amount_ratio_uom_id"
                        string="Ratio UoM"
-                       optional="show"
-                       column_invisible="not company_use_amount_ratio"/>
+                       optional="show"/>
             </xpath>
         </field>
     </record>
