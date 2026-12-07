@@ -178,12 +178,29 @@ class SaleOrderLine(models.Model):
     _inherit = "sale.order.line"
 
     amount_ratio_total = fields.Float(
-        string="Amount Ratio (kg)",
+        string="Amount Ratio",
         digits="Stock Weight",
         compute="_compute_amount_ratio_total",
         store=True,
         help="Total amount ratio in kg calculated as Quantity multiplied by product Amount Ratio.",
     )
+    amount_ratio_uom_id = fields.Many2one(
+        comodel_name="uom.uom",
+        string="Ratio UoM",
+        compute="_compute_amount_ratio_uom_id",
+        store=True,
+    )
+
+    @api.depends("product_id", "product_id.amount_ratio_uom_id")
+    def _compute_amount_ratio_uom_id(self):
+        kg_uom = self.env.ref("uom.product_uom_kgm", raise_if_not_found=False)
+        if not kg_uom:
+            kg_uom = self.env["uom.uom"].search([("name", "=ilike", "kg")], limit=1)
+        for line in self:
+            if line.display_type or not line.product_id:
+                line.amount_ratio_uom_id = False
+            else:
+                line.amount_ratio_uom_id = line.product_id.amount_ratio_uom_id or kg_uom
 
     @api.depends(
         "product_id",

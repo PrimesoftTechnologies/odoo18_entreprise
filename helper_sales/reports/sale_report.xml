@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_saleorder_document_inherit_amount_ratio"
+              inherit_id="sale.report_saleorder_document">
+        <xpath expr="//table[contains(@class, 'o_main_table')]//thead//th[@name='th_quantity']" position="after">
+            <th name="th_amount_ratio_kg" class="text-end">Amount Ratio (kg)</th>
+        </xpath>
+
+        <xpath expr="//table[contains(@class, 'o_main_table')]//tbody//t[@t-foreach='lines_to_report']//tr//td[@name='td_quantity']" position="after">
+            <td name="td_amount_ratio_kg" class="text-end">
+                <span t-field="line.amount_ratio_total"/>
+                <span t-if="line.amount_ratio_uom_id" t-field="line.amount_ratio_uom_id.name"/>
+                <span t-else="">kg</span>
+            </td>
+        </xpath>
+
+        <xpath expr="//table[contains(@class, 'o_main_table')]//tbody//tr[contains(@class, 'o_subtotal') or contains(@class, 'o_total')]//td[1]" position="attributes">
+            <attribute name="t-att-colspan">int(td_colspan or 1) + 1</attribute>
+        </xpath>
+    </template>
+</odoo>

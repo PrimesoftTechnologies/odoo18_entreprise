@@ -53,6 +53,7 @@
         "views/vehicle_views.xml",
         "views/fleet_register_views.xml",
         "reports/invoice_report.xml",
+        "reports/sale_report.xml",
     ],
     "installable": True,
     "application": True,

@@ -21,9 +21,14 @@
 
             <xpath expr="//field[@name='order_line']/list//field[@name='product_uom_qty']" position="after">
                 <field name="amount_ratio_total"
-                       string="Amount Ratio (kg)"
+                       string="Amount Ratio"
                        readonly="1"
                        optional="show"/>
+                <field name="amount_ratio_uom_id"
+                       string="Ratio UoM"
+                       readonly="1"
+                       optional="show"
+                       options="{'no_create': True, 'no_open': True}"/>
             </xpath>
 
             <xpath expr="//field[@name='order_line']/list//field[@name='price_unit']" position="attributes">
