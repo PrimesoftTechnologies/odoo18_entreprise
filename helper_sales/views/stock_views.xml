@@ -12,7 +12,7 @@
                        optional="show"
                        sum="Total Ordered Weight"/>
                 <field name="amount_ratio_uom_id"
-                       string="Ratio UoM"
+                       string="Weight"
                        optional="show"/>
             </xpath>
         </field>
@@ -36,11 +36,11 @@
             </xpath>
             <xpath expr="//field[@name='move_ids_without_package']/list//field[@name='product_uom_qty']" position="after">
                 <field name="amount_ratio_total"
-                       string="Amount Ratio"
+                       string="Ordered Weight"
                        readonly="1"
                        optional="show"/>
                 <field name="amount_ratio_uom_id"
-                       string="Ratio UoM"
+                       string="Weight"
                        readonly="1"
                        optional="show"
                        options="{'no_create': True, 'no_open': True}"/>
