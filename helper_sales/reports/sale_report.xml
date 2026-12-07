@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_saleorder_document_inherit_amount_ratio"
+              inherit_id="sale.report_saleorder_document">
+        <xpath expr="//table[contains(@class, 'o_main_table')]//thead//th[@name='th_quantity']" position="after">
+            <th t-if="doc.company_id.use_amount_ratio"
+                name="th_amount_ratio_kg"
+                class="text-end"
+                style="white-space: nowrap; padding-left: 12px; padding-right: 12px;">
+                Amount Ratio (kg)
+            </th>
+        </xpath>
+
+        <xpath expr="//table[contains(@class, 'o_main_table')]//tbody//t[@t-foreach='lines_to_report']//tr//td[@name='td_quantity']" position="after">
+            <td t-if="doc.company_id.use_amount_ratio"
+                name="td_amount_ratio_kg"
+                class="text-end"
+                style="white-space: nowrap; padding-left: 12px; padding-right: 12px;">
+                <span t-field="line.amount_ratio_total"/>
+                <span t-if="line.amount_ratio_uom_id" t-field="line.amount_ratio_uom_id.name" style="margin-left: 3px;"/>
+                <span t-else="" style="margin-left: 3px;">kg</span>
+            </td>
+        </xpath>
+    </template>
+</odoo>
