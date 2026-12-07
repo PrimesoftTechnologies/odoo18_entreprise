@@ -8,7 +8,7 @@ class ResCompany(models.Model):
     _inherit = 'res.company'
 
     use_amount_ratio = fields.Boolean(
-        string='Amount Ratio',
+        string='Weight',
         default=False,
         help='Enable Amount Ratio on products, sales order lines, and sales reports for this company.',
     )
