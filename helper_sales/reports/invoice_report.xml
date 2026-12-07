@@ -176,7 +176,7 @@
                                         <div style="margin-top: 26px; border-bottom: 1px solid #111827; width: 92%;"></div>
                                     </td>
                                     <td style="width: 33.34%; padding: 9px 10px; border: 1px solid #d1d5db; vertical-align: top;">
-                                        <div style="font-size: 11.5px; font-weight: 700; color: #111827;">Security</div>
+                                        <div style="font-size: 11.5px; font-weight: 700; color: #1f2937;">Security</div>
                                         <div style="margin-top: 26px; border-bottom: 1px solid #111827; width: 92%;"></div>
                                     </td>
                                 </tr>
@@ -234,9 +234,11 @@
                 name="td_amount_ratio_kg"
                 class="text-end"
                 style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
-                <span t-field="move.amount_ratio_total"/>
-                <span t-if="move.amount_ratio_uom_id" t-field="move.amount_ratio_uom_id.name" style="margin-left: 3px;"/>
-                <span t-else="" style="margin-left: 3px;">kg</span>
+                <t t-if="move">
+                    <span t-field="move.amount_ratio_total"/>
+                    <span t-if="move.amount_ratio_uom_id" t-field="move.amount_ratio_uom_id.name" style="margin-left: 3px;"/>
+                    <span t-else="" style="margin-left: 3px;">kg</span>
+                </t>
             </td>
         </xpath>
     </template>
