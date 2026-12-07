@@ -16,15 +16,15 @@ class ProductTemplateHideUpdateQty(models.Model):
     _inherit = 'product.template'
 
     amount_ratio = fields.Float(
-        string='Amount Ratio',
+        string='Ordered Weight',
         digits='Stock Weight',
-        help='Amount ratio for this product (default unit in kg).',
+        help='Ordered weight for this product (default unit in kg).',
     )
     amount_ratio_uom_id = fields.Many2one(
         comodel_name='uom.uom',
-        string='Amount Ratio UoM',
+        string='Ordered Weight UoM',
         default=lambda self: self._default_amount_ratio_uom_id(),
-        help='Unit of measure for Amount Ratio (default is kg).',
+        help='Unit of measure for Ordered Weight (default is kg).',
     )
 
     @api.model
@@ -52,7 +52,7 @@ class ProductProductHideUpdateQty(models.Model):
     )
     amount_ratio_uom_id = fields.Many2one(
         related='product_tmpl_id.amount_ratio_uom_id',
-        string='Amount Ratio UoM',
+        string='Ordered Weight UoM',
         readonly=False,
     )
 

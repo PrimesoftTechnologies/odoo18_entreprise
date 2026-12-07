@@ -27,7 +27,7 @@ class StockPicking(models.Model):
     )
     amount_ratio_uom_id = fields.Many2one(
         comodel_name='uom.uom',
-        string='Ratio UoM',
+        string='Ordered Weight UoM',
         compute='_compute_amount_ratio_uom_id',
         store=True,
     )

@@ -13,9 +13,9 @@ class ResCompany(models.Model):
         'company_id', 'user_id', string="Account Reviewers"
     )
     use_amount_ratio = fields.Boolean(
-        string='Amount Ratio',
+        string='Ordered Weight',
         default=False,
-        help='Enable Amount Ratio on products, sales order lines, and sales reports for this company.',
+        help='Enable Ordered Weight on products, sales order lines, and sales reports for this company.',
     )
 
 
