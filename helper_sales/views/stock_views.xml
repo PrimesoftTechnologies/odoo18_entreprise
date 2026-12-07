@@ -8,9 +8,9 @@
         <field name="arch" type="xml">
             <xpath expr="//list//field[@name='state']" position="before">
                 <field name="amount_ratio_total"
-                       string="Amount Ratio"
+                       string="Ordered Weight"
                        optional="show"
-                       sum="Total Amount Ratio"/>
+                       sum="Total Ordered Weight"/>
                 <field name="amount_ratio_uom_id"
                        string="Ratio UoM"
                        optional="show"/>
