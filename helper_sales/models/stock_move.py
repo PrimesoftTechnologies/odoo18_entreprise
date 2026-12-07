@@ -11,7 +11,7 @@ class StockMove(models.Model):
         default=lambda self: self.env['decimal.precision'].precision_get('Percentage Analytic'),
     )
     amount_ratio_total = fields.Float(
-        string="Amount Ratio",
+        string="Ordered Weight",
         digits="Stock Weight",
         compute="_compute_amount_ratio_total",
         store=True,

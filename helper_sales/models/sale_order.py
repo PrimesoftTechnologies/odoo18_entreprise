@@ -188,7 +188,7 @@ class SaleOrderLine(models.Model):
     _inherit = "sale.order.line"
 
     amount_ratio_total = fields.Float(
-        string="Amount Ratio",
+        string="Ordered Weight",
         digits="Stock Weight",
         compute="_compute_amount_ratio_total",
         store=True,
