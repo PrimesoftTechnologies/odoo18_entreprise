@@ -146,17 +146,40 @@ class SaleOrder(models.Model):
             order.partner_id.commercial_partner_id._check_tin_required()
         return super().action_confirm()
 
-    def action_view_invoice(self, invoices=False):
-        """ Checks if the customer has an incomplete previous payment before allowing Create Invoice """
+    def _check_unfinished_payment_limit(self):
+        enabled, cutoff, period_label = self.env['res.config.settings']._get_payment_pending_rule()
+        if not enabled or not cutoff:
+            return
+
         for order in self:
-            if order.partner_id:
-                unfinished_payment = self.env['account.payment'].search([
-                    ('partner_id', '=', order.partner_id.commercial_partner_id.id),
-                    ('state', 'in', ['draft', 'in_process'])
-                ], limit=1)
-                if unfinished_payment:
-                    raise UserError(
-                        f"This customer ({order.partner_id.name}) has a previous payment that is still incomplete! "
-                        "Please complete the previous payment before creating a new invoice."
-                    )
+            partner = order.partner_id.commercial_partner_id
+            if not partner:
+                continue
+            unfinished_payment = self.env['account.payment'].search([
+                ('partner_id', '=', partner.id),
+                ('state', 'in', ['draft', 'in_process']),
+                ('create_date', '<', cutoff),
+            ], limit=1)
+            if unfinished_payment:
+                raise UserError(_(
+                    "Customer '%(partner)s' has a previous payment that is still incomplete "
+                    "for more than %(period)s (Reference: %(ref)s). "
+                    "Please complete the previous payment before creating a new invoice.",
+                    partner=partner.display_name,
+                    period=period_label,
+                    ref=unfinished_payment.name or unfinished_payment.id,
+                ))
+
+    def action_view_invoice(self, invoices=False):
         return super().action_view_invoice(invoices)
+
+
+class SaleAdvancePaymentInv(models.TransientModel):
+    _inherit = 'sale.advance.payment.inv'
+
+    def create_invoices(self):
+        active_ids = self.env.context.get('active_ids') or self.env.context.get('active_id')
+        if self.env.context.get('active_model') == 'sale.order' and active_ids:
+            orders = self.env['sale.order'].browse(active_ids)
+            orders._check_unfinished_payment_limit()
+        return super().create_invoices()
