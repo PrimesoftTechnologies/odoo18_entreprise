@@ -10,7 +10,7 @@ class ResCompany(models.Model):
     use_amount_ratio = fields.Boolean(
         string='Ordered Weight',
         default=False,
-        help='Enable Ordered Weight on products, sales order lines, and sales reports for this company.',
+        help='Enable Amount Ratio on products, sales order lines, and sales reports for this company.',
     )
 
 
@@ -196,7 +196,7 @@ class SaleOrderLine(models.Model):
     )
     amount_ratio_uom_id = fields.Many2one(
         comodel_name="uom.uom",
-        string="Ordered Weight UoM",
+        string="Weight",
         compute="_compute_amount_ratio_uom_id",
         store=True,
     )
