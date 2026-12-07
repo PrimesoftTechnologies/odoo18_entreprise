@@ -221,8 +221,7 @@
     <template id="report_delivery_document_inherit_amount_ratio"
               inherit_id="stock.report_delivery_document">
         <xpath expr="//table[@name='stock_move_table']//thead//tr//th[last()]" position="after">
-            <t t-set="picking_doc" t-value="o if 'o' in locals() else doc"/>
-            <th t-if="picking_doc and picking_doc.company_id.use_amount_ratio"
+            <th t-if="o.company_id.use_amount_ratio"
                 name="th_amount_ratio_kg"
                 class="text-end"
                 style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
@@ -231,8 +230,7 @@
         </xpath>
 
         <xpath expr="//table[@name='stock_move_table']//tbody//tr//td[last()]" position="after">
-            <t t-set="picking_doc" t-value="o if 'o' in locals() else doc"/>
-            <td t-if="picking_doc and picking_doc.company_id.use_amount_ratio"
+            <td t-if="o.company_id.use_amount_ratio"
                 name="td_amount_ratio_kg"
                 class="text-end"
                 style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
