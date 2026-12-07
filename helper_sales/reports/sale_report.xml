@@ -13,9 +13,5 @@
                 <span t-else="">kg</span>
             </td>
         </xpath>
-
-        <xpath expr="//table[contains(@class, 'o_main_table')]//tbody//tr[contains(@class, 'o_subtotal') or contains(@class, 'o_total')]//td[1]" position="attributes">
-            <attribute name="t-att-colspan">int(td_colspan or 1) + 1</attribute>
-        </xpath>
     </template>
 </odoo>
