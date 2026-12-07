@@ -3,7 +3,7 @@
     <template id="report_saleorder_document_inherit_amount_ratio"
               inherit_id="sale.report_saleorder_document">
         <xpath expr="//table[contains(@class, 'o_main_table')]//thead//th[@name='th_quantity']" position="after">
-            <th name="th_amount_ratio_kg" class="text-end">Amount Ratio (kg)</th>
+            <th name="th_amount_ratio_kg" class="text-end">Ratio (kg)</th>
         </xpath>
 
         <xpath expr="//table[contains(@class, 'o_main_table')]//tbody//t[@t-foreach='lines_to_report']//tr//td[@name='td_quantity']" position="after">
