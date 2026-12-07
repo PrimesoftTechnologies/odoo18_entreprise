@@ -4,6 +4,16 @@ from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 
 
+class ResCompany(models.Model):
+    _inherit = 'res.company'
+
+    use_amount_ratio = fields.Boolean(
+        string='Amount Ratio',
+        default=False,
+        help='Enable Amount Ratio on products, sales order lines, and sales reports for this company.',
+    )
+
+
 class SaleCar(models.Model):
     _name = 'sale.car'
     _description = 'Sales Car'
@@ -207,11 +217,14 @@ class SaleOrderLine(models.Model):
         "product_id.amount_ratio",
         "product_id.amount_ratio_uom_id",
         "product_uom_qty",
+        "order_id.company_id",
+        "order_id.company_id.use_amount_ratio",
     )
     def _compute_amount_ratio_total(self):
         kg_uom = self.env.ref("uom.product_uom_kgm", raise_if_not_found=False)
         for line in self:
-            if line.display_type or not line.product_id:
+            company = line.order_id.company_id or self.env.company
+            if line.display_type or not line.product_id or not company.use_amount_ratio:
                 line.amount_ratio_total = 0.0
                 continue
 
