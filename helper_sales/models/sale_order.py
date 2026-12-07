@@ -187,6 +187,10 @@ class SaleOrder(models.Model):
 class SaleOrderLine(models.Model):
     _inherit = "sale.order.line"
 
+    company_use_amount_ratio = fields.Boolean(
+        related="order_id.company_id.use_amount_ratio",
+        string="Company Uses Amount Ratio",
+    )
     amount_ratio_total = fields.Float(
         string="Amount Ratio",
         digits="Stock Weight",

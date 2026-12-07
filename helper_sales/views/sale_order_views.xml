@@ -20,16 +20,17 @@
             </xpath>
 
             <xpath expr="//field[@name='order_line']/list//field[@name='product_uom_qty']" position="after">
+                <field name="company_use_amount_ratio" column_invisible="1"/>
                 <field name="amount_ratio_total"
                        string="Amount Ratio"
                        readonly="1"
                        optional="show"
-                       column_invisible="not parent.company_id.use_amount_ratio"/>
+                       column_invisible="not company_use_amount_ratio"/>
                 <field name="amount_ratio_uom_id"
                        string="Ratio UoM"
                        readonly="1"
                        optional="show"
-                       column_invisible="not parent.company_id.use_amount_ratio"
+                       column_invisible="not company_use_amount_ratio"
                        options="{'no_create': True, 'no_open': True}"/>
             </xpath>
 
