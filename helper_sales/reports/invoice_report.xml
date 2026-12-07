@@ -216,4 +216,54 @@
             </t>
         </t>
     </template>
+
+    <!-- Amount Ratio kwenye Delivery Slip PDF -->
+    <template id="report_delivery_document_inherit_amount_ratio"
+              inherit_id="stock.report_delivery_document">
+        <xpath expr="//table[@name='stock_move_table']//thead//tr//th[last()]" position="after">
+            <t t-set="picking_doc" t-value="o if 'o' in locals() else doc"/>
+            <th t-if="picking_doc and picking_doc.company_id.use_amount_ratio"
+                name="th_amount_ratio_kg"
+                class="text-end"
+                style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
+                <span>Amount Ratio</span>
+            </th>
+        </xpath>
+
+        <xpath expr="//table[@name='stock_move_table']//tbody//tr//td[last()]" position="after">
+            <t t-set="picking_doc" t-value="o if 'o' in locals() else doc"/>
+            <td t-if="picking_doc and picking_doc.company_id.use_amount_ratio"
+                name="td_amount_ratio_kg"
+                class="text-end"
+                style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
+                <span t-field="move.amount_ratio_total"/>
+                <span t-if="move.amount_ratio_uom_id" t-field="move.amount_ratio_uom_id.name" style="margin-left: 3px;"/>
+                <span t-else="" style="margin-left: 3px;">kg</span>
+            </td>
+        </xpath>
+    </template>
+
+    <!-- Amount Ratio kwenye Invoice / Proforma Invoice PDF -->
+    <template id="report_invoice_document_inherit_amount_ratio"
+              inherit_id="account.report_invoice_document">
+        <xpath expr="//table[contains(@class, 'o_main_table')]//thead//tr//th[@name='th_quantity']" position="after">
+            <th t-if="o.company_id.use_amount_ratio"
+                name="th_amount_ratio_kg"
+                class="text-end"
+                style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
+                <span>Amount Ratio</span>
+            </th>
+        </xpath>
+
+        <xpath expr="//table[contains(@class, 'o_main_table')]//tbody//t[@t-foreach='lines']//tr//td[contains(@class, 'o_td_quantity')]" position="after">
+            <td t-if="o.company_id.use_amount_ratio and line.display_type not in ('line_section', 'line_subsection', 'line_note')"
+                name="td_amount_ratio_kg"
+                class="text-end"
+                style="white-space: nowrap; padding-left: 10px; padding-right: 10px;">
+                <span t-field="line.amount_ratio_total"/>
+                <span t-if="line.amount_ratio_uom_id" t-field="line.amount_ratio_uom_id.name" style="margin-left: 3px;"/>
+                <span t-else="" style="margin-left: 3px;">kg</span>
+            </td>
+        </xpath>
+    </template>
 </odoo>
