@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_saleorder_document_inherit_amount_ratio"
+              inherit_id="sale.report_saleorder_document">
+        <xpath expr="//table[contains(@class, 'o_main_table')]//thead//th[@name='th_quantity']" position="after">
+            <th t-if="doc.company_id.use_amount_ratio"
+                name="th_amount_ratio_kg"
+                class="text-end"
+                style="white-space: nowrap; padding-left: 12px; padding-right: 12px;">
+                Weight
+            </th>
+        </xpath>
+
+        <xpath expr="//table[contains(@class, 'o_main_table')]//tbody//t[@t-foreach='lines_to_report']//tr//td[@name='td_quantity']" position="after">
+            <td t-if="doc.company_id.use_amount_ratio"
+                name="td_amount_ratio_kg"
+                class="text-end"
+                style="white-space: nowrap; padding-left: 12px; padding-right: 12px;">
+                <span t-field="line.amount_ratio_total"/>
+                <span t-if="line.amount_ratio_uom_id" t-field="line.amount_ratio_uom_id.name" style="margin-left: 3px;"/>
+                <span t-else="" style="margin-left: 3px;">kg</span>
+            </td>
+        </xpath>
+
+        <xpath expr="//table[contains(@class, 'o_total_table')]" position="after">
+            <table t-if="doc.company_id.use_amount_ratio"
+                   class="o_total_table"
+                   style="width: 100%; margin-top: 4px; border: none !important; border-collapse: collapse !important;">
+                <tbody style="border: none !important;">
+                    <tr name="tr_total_weight" style="border: none !important;">
+                        <td style="border: none !important; padding: 4px 8px;">
+                            <strong>Total Weight</strong>
+                        </td>
+                        <td class="text-end" style="border: none !important; padding: 4px 8px;">
+                            <span t-out="'{:,.2f}'.format(doc.total_weight or 0.0)"/>
+                            <span t-if="doc.total_weight_uom_id" t-field="doc.total_weight_uom_id.name" style="margin-left: 3px;"/>
+                            <span t-else="" style="margin-left: 3px;">kg</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </xpath>
+    </template>
+</odoo>
