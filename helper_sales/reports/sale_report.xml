@@ -21,5 +21,18 @@
                 <span t-else="" style="margin-left: 3px;">kg</span>
             </td>
         </xpath>
+
+        <xpath expr="//div[@name='so_total_summary']//table//tbody" position="inside">
+            <tr t-if="doc.company_id.use_amount_ratio" name="tr_total_weight">
+                <td>
+                    <strong>Total Weight</strong>
+                </td>
+                <td class="text-end">
+                    <span t-out="'{:,.2f}'.format(doc.total_weight or 0.0)"/>
+                    <span t-if="doc.total_weight_uom_id" t-field="doc.total_weight_uom_id.name" style="margin-left: 3px;"/>
+                    <span t-else="" style="margin-left: 3px;">kg</span>
+                </td>
+            </tr>
+        </xpath>
     </template>
 </odoo>
