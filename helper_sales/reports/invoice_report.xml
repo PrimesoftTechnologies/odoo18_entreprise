@@ -85,6 +85,17 @@
                                     </t>
                                 </tbody>
                             </table>
+
+                            <!-- Total Weight mwisho wa jedwali la Gate Pass (bila border nyeusi) -->
+                            <div t-if="o.company_id.use_amount_ratio"
+                                 style="margin-top: 6px; text-align: right; font-size: 12.5px; border: none !important;">
+                                <strong style="margin-right: 10px;">Total Weight:</strong>
+                                <span style="font-weight: 700;">
+                                    <span t-out="'{:,.2f}'.format(o.total_weight or 0.0)"/>
+                                    <span t-if="o.total_weight_uom_id" t-field="o.total_weight_uom_id.name" style="margin-left: 3px;"/>
+                                    <span t-else="" style="margin-left: 3px;">kg</span>
+                                </span>
+                            </div>
                         </div>
 
                         <!-- Dispatch & Transport Details -->
@@ -297,7 +308,7 @@
         </xpath>
     </template>
 
-    <!-- Amount Ratio kwenye Invoice / Proforma Invoice PDF -->
+    <!-- Amount Ratio + Total Weight mwisho kwenye Invoice / Proforma Invoice PDF (bila border nyeusi) -->
     <template id="report_invoice_document_inherit_amount_ratio"
               inherit_id="account.report_invoice_document">
         <xpath expr="//table[contains(@class, 'o_main_table')]//thead//tr//th[@name='th_quantity']" position="after">
@@ -318,6 +329,25 @@
                 <span t-if="line.amount_ratio_uom_id" t-field="line.amount_ratio_uom_id.name" style="margin-left: 3px;"/>
                 <span t-else="" style="margin-left: 3px;">kg</span>
             </td>
+        </xpath>
+
+        <xpath expr="//table[contains(@class, 'o_total_table')]" position="after">
+            <table t-if="o.company_id.use_amount_ratio"
+                   class="o_total_table"
+                   style="width: 100%; margin-top: 4px; border: none !important; border-collapse: collapse !important;">
+                <tbody style="border: none !important;">
+                    <tr name="tr_total_weight" style="border: none !important;">
+                        <td style="border: none !important; padding: 4px 8px;">
+                            <strong>Total Weight</strong>
+                        </td>
+                        <td class="text-end" style="border: none !important; padding: 4px 8px;">
+                            <span t-out="'{:,.2f}'.format(o.total_weight or 0.0)"/>
+                            <span t-if="o.total_weight_uom_id" t-field="o.total_weight_uom_id.name" style="margin-left: 3px;"/>
+                            <span t-else="" style="margin-left: 3px;">kg</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
         </xpath>
     </template>
 </odoo>
