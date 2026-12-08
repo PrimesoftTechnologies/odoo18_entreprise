@@ -12,7 +12,7 @@ class StockMove(models.Model):
     )
     amount_ratio_total = fields.Float(
         string="Ordered Weight",
-        digits="Stock Weight",
+        digits=(16, 2),
         compute="_compute_amount_ratio_total",
         store=True,
         help="Total amount ratio in kg calculated from product demand/quantity and Amount Ratio.",
@@ -61,4 +61,4 @@ class StockMove(models.Model):
             if ratio_uom and kg_uom and ratio_uom != kg_uom and ratio_uom.category_id == kg_uom.category_id:
                 total = ratio_uom._compute_quantity(total, kg_uom, round=False)
 
-            move.amount_ratio_total = total
+            move.amount_ratio_total = round(total, 2)
