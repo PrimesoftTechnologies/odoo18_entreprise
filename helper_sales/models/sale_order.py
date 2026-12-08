@@ -139,6 +139,51 @@ class SaleOrder(models.Model):
     car_id = fields.Many2one("sale.car", string="Car Number", required=True, tracking=True)
     region_id = fields.Many2one("sale.region", string="Region", required=True, tracking=True)
 
+    total_weight = fields.Float(
+        string="Total Weight",
+        digits="Stock Weight",
+        compute="_compute_total_weight",
+        store=True,
+        help="Total weight / amount ratio across all order lines.",
+    )
+    total_weight_uom_id = fields.Many2one(
+        comodel_name="uom.uom",
+        string="Weight Unit",
+        compute="_compute_total_weight",
+        store=True,
+    )
+
+    @api.depends(
+        "order_line.amount_ratio_total",
+        "order_line.amount_ratio_uom_id",
+        "order_line.display_type",
+        "company_id",
+        "company_id.use_amount_ratio",
+    )
+    def _compute_total_weight(self):
+        kg_uom = self.env.ref("uom.product_uom_kgm", raise_if_not_found=False)
+        if not kg_uom:
+            kg_uom = self.env["uom.uom"].search([("name", "=ilike", "kg")], limit=1)
+
+        for order in self:
+            company = order.company_id or self.env.company
+            if not company.use_amount_ratio:
+                order.total_weight = 0.0
+                order.total_weight_uom_id = kg_uom
+                continue
+
+            total = 0.0
+            uom_found = False
+            for line in order.order_line:
+                if line.display_type in ("line_section", "line_subsection", "line_note"):
+                    continue
+                total += line.amount_ratio_total or 0.0
+                if not uom_found and line.amount_ratio_uom_id:
+                    uom_found = line.amount_ratio_uom_id
+
+            order.total_weight = total
+            order.total_weight_uom_id = uom_found or kg_uom
+
     def _prepare_invoice(self):
         invoice_vals = super()._prepare_invoice()
         invoice_vals.update({
