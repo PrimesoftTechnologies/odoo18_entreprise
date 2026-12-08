@@ -54,6 +54,21 @@
                        optional="show"
                        options="{'no_create': True, 'no_open': True}"/>
             </xpath>
+
+            <!-- 7. Total Weight chini kwenye fomu ya Invoice -->
+            <xpath expr="//group[@class='oe_subtotal_footer']" position="inside">
+                <div class="oe_inline"
+                     invisible="not company_id or not company_id.use_amount_ratio"
+                     style="display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 4px;">
+                    <label for="total_weight" string="Total Weight"/>
+                    <field name="total_weight" nolabel="1" readonly="1" class="oe_inline"/>
+                    <field name="total_weight_uom_id"
+                           nolabel="1"
+                           readonly="1"
+                           options="{'no_create': True, 'no_open': True}"
+                           class="oe_inline"/>
+                </div>
+            </xpath>
             
         </field>
     </record>

@@ -20,7 +20,7 @@ class StockPicking(models.Model):
     )
     amount_ratio_total = fields.Float(
         string='Ordered Weight',
-        digits='Stock Weight',
+        digits=(16, 2),
         compute='_compute_amount_ratio_total',
         store=True,
         help='Total ordered weight across all move lines in this picking.',
@@ -29,6 +29,21 @@ class StockPicking(models.Model):
         comodel_name='uom.uom',
         string='Ordered Weight UoM',
         compute='_compute_amount_ratio_uom_id',
+        store=True,
+    )
+
+    # Alias / Total Weight fields kwa fomu ya chini ya Delivery
+    total_weight = fields.Float(
+        string='Total Weight',
+        digits=(16, 2),
+        compute='_compute_total_weight',
+        store=True,
+        help='Total weight across all delivery moves.',
+    )
+    total_weight_uom_id = fields.Many2one(
+        comodel_name='uom.uom',
+        string='Weight Unit',
+        compute='_compute_total_weight',
         store=True,
     )
 
@@ -67,7 +82,28 @@ class StockPicking(models.Model):
             if not company.use_amount_ratio:
                 picking.amount_ratio_total = 0.0
                 continue
-            picking.amount_ratio_total = sum(picking.move_ids.mapped('amount_ratio_total'))
+            picking.amount_ratio_total = round(sum(picking.move_ids.mapped('amount_ratio_total')), 2)
+
+    @api.depends(
+        'amount_ratio_total',
+        'amount_ratio_uom_id',
+        'move_ids.amount_ratio_total',
+        'move_ids.amount_ratio_uom_id',
+        'company_id',
+        'company_id.use_amount_ratio',
+    )
+    def _compute_total_weight(self):
+        kg_uom = self.env.ref('uom.product_uom_kgm', raise_if_not_found=False)
+        if not kg_uom:
+            kg_uom = self.env['uom.uom'].search([('name', '=ilike', 'kg')], limit=1)
+        for picking in self:
+            company = picking.company_id or self.env.company
+            if not company.use_amount_ratio:
+                picking.total_weight = 0.0
+                picking.total_weight_uom_id = kg_uom
+                continue
+            picking.total_weight = round(picking.amount_ratio_total or 0.0, 2)
+            picking.total_weight_uom_id = picking.amount_ratio_uom_id or kg_uom
 
     # ---- Rule: Return needs signed delivery slip attached before validating ----------------
     def _check_signed_delivery_slip_attached(self):

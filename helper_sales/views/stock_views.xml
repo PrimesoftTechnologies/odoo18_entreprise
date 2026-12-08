@@ -18,7 +18,7 @@
         </field>
     </record>
 
-    <!-- Transfers: Car Number + Analytic Distribution (Internal Transfer lines) + Amount Ratio -->
+    <!-- Transfers: Car Number + Analytic Distribution (Internal Transfer lines) + Amount Ratio + Total Weight -->
     <record id="view_picking_form_helper_sales" model="ir.ui.view">
         <field name="name">stock.picking.form.helper.sales</field>
         <field name="model">stock.picking</field>
@@ -44,6 +44,19 @@
                        readonly="1"
                        optional="show"
                        options="{'no_create': True, 'no_open': True}"/>
+            </xpath>
+            <xpath expr="//sheet//group[last()]" position="inside">
+                <div class="oe_inline"
+                     invisible="not company_id or not company_id.use_amount_ratio"
+                     style="display: flex; align-items: center; justify-content: flex-end; gap: 6px; margin-top: 8px;">
+                    <label for="total_weight" string="Total Weight"/>
+                    <field name="total_weight" nolabel="1" readonly="1" class="oe_inline"/>
+                    <field name="total_weight_uom_id"
+                           nolabel="1"
+                           readonly="1"
+                           options="{'no_create': True, 'no_open': True}"
+                           class="oe_inline"/>
+                </div>
             </xpath>
         </field>
     </record>

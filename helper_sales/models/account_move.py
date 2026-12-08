@@ -39,6 +39,52 @@ class AccountMove(models.Model):
     car_id = fields.Many2one("sale.car", string="Car Number", tracking=True)
     region_id = fields.Many2one("sale.region", string="Region", tracking=True)
 
+    # Total weight chini ya fomu ya Invoice / Move
+    total_weight = fields.Float(
+        string="Total Weight",
+        digits=(16, 2),
+        compute="_compute_total_weight",
+        store=True,
+        help="Total weight / amount ratio across all invoice lines.",
+    )
+    total_weight_uom_id = fields.Many2one(
+        comodel_name="uom.uom",
+        string="Weight Unit",
+        compute="_compute_total_weight",
+        store=True,
+    )
+
+    @api.depends(
+        "invoice_line_ids.amount_ratio_total",
+        "invoice_line_ids.amount_ratio_uom_id",
+        "invoice_line_ids.display_type",
+        "company_id",
+        "company_id.use_amount_ratio",
+    )
+    def _compute_total_weight(self):
+        kg_uom = self.env.ref("uom.product_uom_kgm", raise_if_not_found=False)
+        if not kg_uom:
+            kg_uom = self.env["uom.uom"].search([("name", "=ilike", "kg")], limit=1)
+
+        for move in self:
+            company = move.company_id or self.env.company
+            if not company.use_amount_ratio:
+                move.total_weight = 0.0
+                move.total_weight_uom_id = kg_uom
+                continue
+
+            total = 0.0
+            uom_found = False
+            for line in move.invoice_line_ids:
+                if line.display_type in NON_ACCOUNTING_DISPLAY_TYPES:
+                    continue
+                total += line.amount_ratio_total or 0.0
+                if not uom_found and line.amount_ratio_uom_id:
+                    uom_found = line.amount_ratio_uom_id
+
+            move.total_weight = round(total, 2)
+            move.total_weight_uom_id = uom_found or kg_uom
+
     # Idadi ya mara Gate Pass ilivyochapishwa (0 = haijaprintwa, 1 = print ya 1, >1 = COPY)
     gate_pass_print_count = fields.Integer(
         string="Gate Pass Print Count",
@@ -271,7 +317,7 @@ class AccountMoveLine(models.Model):
 
     amount_ratio_total = fields.Float(
         string="Ordered Weight",
-        digits="Stock Weight",
+        digits=(16, 2),
         compute="_compute_amount_ratio_total",
         store=True,
         help="Total amount ratio in kg calculated from Quantity and product Amount Ratio.",
@@ -317,7 +363,7 @@ class AccountMoveLine(models.Model):
             if 'sale_line_ids' in line._fields and line.sale_line_ids:
                 sale_lines = line.sale_line_ids.filtered(lambda sol: sol.product_id == line.product_id)
                 if sale_lines and line.quantity == sum(sale_lines.mapped("product_uom_qty")):
-                    line.amount_ratio_total = sum(sale_lines.mapped("amount_ratio_total"))
+                    line.amount_ratio_total = round(sum(sale_lines.mapped("amount_ratio_total")), 2)
                     continue
 
             ratio = line.product_id.amount_ratio or 0.0
@@ -328,7 +374,7 @@ class AccountMoveLine(models.Model):
             if ratio_uom and kg_uom and ratio_uom != kg_uom and ratio_uom.category_id == kg_uom.category_id:
                 total = ratio_uom._compute_quantity(total, kg_uom, round=False)
 
-            line.amount_ratio_total = total
+            line.amount_ratio_total = round(total, 2)
 
     @api.onchange('account_id')
     def _onchange_account_id_analytic(self):
