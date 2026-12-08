@@ -141,7 +141,7 @@ class SaleOrder(models.Model):
 
     total_weight = fields.Float(
         string="Total Weight",
-        digits="Stock Weight",
+        digits=(16, 2),
         compute="_compute_total_weight",
         store=True,
         help="Total weight / amount ratio across all order lines.",
@@ -181,7 +181,7 @@ class SaleOrder(models.Model):
                 if not uom_found and line.amount_ratio_uom_id:
                     uom_found = line.amount_ratio_uom_id
 
-            order.total_weight = total
+            order.total_weight = round(total, 2)
             order.total_weight_uom_id = uom_found or kg_uom
 
     def _prepare_invoice(self):
@@ -234,7 +234,7 @@ class SaleOrderLine(models.Model):
 
     amount_ratio_total = fields.Float(
         string="Ordered Weight",
-        digits="Stock Weight",
+        digits=(16, 2),
         compute="_compute_amount_ratio_total",
         store=True,
         help="Total amount ratio in kg calculated as Quantity multiplied by product Amount Ratio.",
@@ -281,7 +281,7 @@ class SaleOrderLine(models.Model):
             if ratio_uom and kg_uom and ratio_uom != kg_uom and ratio_uom.category_id == kg_uom.category_id:
                 total = ratio_uom._compute_quantity(total, kg_uom, round=False)
 
-            line.amount_ratio_total = total
+            line.amount_ratio_total = round(total, 2)
 
 
 class SaleAdvancePaymentInv(models.TransientModel):
