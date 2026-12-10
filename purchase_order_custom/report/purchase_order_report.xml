@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="report_purchase_order_vendor_sign_document"
+              inherit_id="purchase.report_purchaseorder_document">
+        <xpath expr="//div[@class='page']" position="inside">
+            <div class="row mt-5" style="page-break-inside: avoid;">
+                <div class="col-6">
+                    <strong>Vendor Name:</strong><br/>
+                    <span t-field="o.partner_id.name"/>
+                </div>
+                <div class="col-6 text-end">
+                    <strong>Authorized Signature:</strong><br/>
+                    <div style="border-bottom: 1px solid #000; width: 70%; margin-left: auto; height: 40px;"></div>
+                    <small class="text-muted">Sign &amp; Stamp</small>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="report_purchase_quotation_vendor_sign_document"
+              inherit_id="purchase.report_purchasequotation_document">
+        <xpath expr="//div[@class='page']" position="inside">
+            <div class="row mt-5" style="page-break-inside: avoid;">
+                <div class="col-6">
+                    <strong>Vendor Name:</strong><br/>
+                    <span t-field="o.partner_id.name"/>
+                </div>
+                <div class="col-6 text-end">
+                    <strong>Authorized Signature:</strong><br/>
+                    <div style="border-bottom: 1px solid #000; width: 70%; margin-left: auto; height: 40px;"></div>
+                    <small class="text-muted">Sign &amp; Stamp</small>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

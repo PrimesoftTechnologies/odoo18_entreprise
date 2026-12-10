@@ -5,7 +5,7 @@
     'summary': 'Multi-level approval for Purchase Orders (Procurement & Finance Manager)',
     'author': 'Primesoft Technologies',
     'sequence': -27,
-    'depends': ['purchase', 'stock'],  
+    'depends': ['purchase', 'stock'],
     'data': [
         'security/ir.model.access.csv',
         'wizards/purchase_order_reject_wizard_views.xml',
@@ -13,6 +13,7 @@
         'views/res_company_external_users_views.xml',
         'views/purchase_order_views.xml',
         'views/stock_picking_views.xml',
+        'report/purchase_order_report.xml',
     ],
     'installable': True,
     'application': True,
