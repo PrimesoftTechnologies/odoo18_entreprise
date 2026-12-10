@@ -5,6 +5,11 @@
         <field name="model">purchase.order</field>
         <field name="inherit_id" ref="purchase.purchase_order_form"/>
         <field name="arch" type="xml">
+
+            <!-- RENAME SOURCE DOCUMENT (origin) TO REMARK -->
+            <xpath expr="//field[@name='origin']" position="attributes">
+                <attribute name="string">Remark</attribute>
+            </xpath>
             
             <!-- TECHNICAL FIELDS -->
             <xpath expr="//header" position="inside">

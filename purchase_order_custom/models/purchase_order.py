@@ -5,6 +5,10 @@ from odoo.exceptions import UserError
 class PurchaseOrder(models.Model):
     _inherit = 'purchase.order'
 
+    origin = fields.Char(
+        string='Remark',
+    )
+
     approved_by = fields.Many2one(
         'res.users',
         string='Approved By',
