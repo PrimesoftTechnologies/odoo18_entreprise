@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mia_accounting_wizard_form" model="ir.ui.view">
+        <field name="name">mia.accounting.wizard.form</field>
+        <field name="model">mia.accounting.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Journal Entry">
+                <field name="state" invisible="1"/>
+                <field name="company_id" invisible="1"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="has_consumption" invisible="1"/>
+                <field name="require_purpose" invisible="1"/>
+                <field name="can_edit_amount" invisible="1"/>
+                <field name="missing_account_count" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not warning_message">
+                    <field name="warning_message" readonly="1"/>
+                </div>
+                <group>
+                    <group>
+                        <field name="date"/>
+                        <field name="journal_id" options="{'no_create': True}"/>
+                        <field name="ref"/>
+                    </group>
+                    <group>
+                        <field name="partner_id" options="{'no_create': True}"/>
+                        <field name="purpose_id" invisible="not has_consumption" required="require_purpose"
+                               options="{'no_create': True}"/>
+                        <field name="picking_ids" widget="many2many_tags" invisible="not picking_ids"/>
+                        <field name="scrap_ids" widget="many2many_tags" invisible="not scrap_ids"/>
+                    </group>
+                </group>
+                <notebook>
+                    <page string="Journal Lines" name="lines">
+                        <field name="line_ids" nolabel="1">
+                            <list editable="bottom" create="0" delete="0">
+                                <field name="company_id" column_invisible="1"/>
+                                <field name="currency_id" column_invisible="1"/>
+                                <field name="event_id" column_invisible="1"/>
+                                <field name="default_debit_account_id" column_invisible="1" force_save="1"/>
+                                <field name="default_credit_account_id" column_invisible="1" force_save="1"/>
+                                <field name="debit_user_set" column_invisible="1" force_save="1"/>
+                                <field name="credit_user_set" column_invisible="1" force_save="1"/>
+                                <field name="debit_changed" column_invisible="1"/>
+                                <field name="credit_changed" column_invisible="1"/>
+                                <field name="analytic_precision" column_invisible="1"/>
+                                <field name="stock_reference" optional="hide"/>
+                                <field name="product_id"/>
+                                <field name="operation_type" optional="show"/>
+                                <field name="cost_method" optional="hide"/>
+                                <field name="quantity"/>
+                                <field name="product_uom_id" groups="uom.group_uom" optional="show"/>
+                                <field name="unit_cost" optional="show"/>
+                                <field name="computed_amount" optional="hide"/>
+                                <field name="amount" sum="Total" readonly="not parent.can_edit_amount"/>
+                                <field name="purpose_id" optional="show" options="{'no_create': True}"
+                                       readonly="operation_type not in ('consumption', 'consumption_return')"/>
+                                <field name="debit_account_id" required="1" options="{'no_create': True}"
+                                       decoration-info="debit_changed"/>
+                                <field name="credit_account_id" required="1" options="{'no_create': True}"
+                                       decoration-info="credit_changed"/>
+                                <field name="analytic_distribution" widget="analytic_distribution" optional="show"
+                                       groups="analytic.group_analytic_accounting"
+                                       options="{'product_field': 'product_id', 'account_field': 'debit_account_id'}"/>
+                                <field name="partner_id" optional="hide" options="{'no_create': True}"/>
+                                <field name="name" optional="show"/>
+                            </list>
+                        </field>
+                        <group class="oe_subtotal_footer">
+                            <field name="total_debit"/>
+                            <field name="total_credit"/>
+                        </group>
+                    </page>
+                    <page string="Excluded Items" name="excluded" invisible="not excluded_line_ids">
+                        <p class="text-muted">
+                            These stock moves of the operation are not part of this entry.
+                        </p>
+                        <field name="excluded_line_ids" nolabel="1">
+                            <list>
+                                <field name="product_id"/>
+                                <field name="move_id" optional="hide"/>
+                                <field name="quantity"/>
+                                <field name="product_uom_id" groups="uom.group_uom"/>
+                                <field name="reason"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+                <footer>
+                    <button name="action_create_draft" type="object" string="Create Draft" class="btn-secondary"
+                            invisible="state == 'done'" data-hotkey="d"/>
+                    <button name="action_create_post" type="object" string="Create and Post" class="btn-primary"
+                            invisible="state == 'done'" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

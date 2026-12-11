@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_category_property_form_mia" model="ir.ui.view">
+        <field name="name">product.category.form.manual.inventory.accounting</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="stock_account.view_category_property_form"/>
+        <field name="arch" type="xml">
+            <!-- Reuse the standard stock accounts for manual valuation too (they are only required when automated). -->
+            <group name="account_stock_property" position="attributes">
+                <attribute name="invisible">property_valuation == 'manual_periodic' and not mia_enabled</attribute>
+            </group>
+            <group name="account_stock_property" position="after">
+                <group name="mia_property" string="Manual Inventory Accounting"
+                       groups="account.group_account_readonly"
+                       invisible="property_valuation != 'manual_periodic'">
+                    <field name="mia_enabled"/>
+                    <field name="mia_journal_id" invisible="not mia_enabled" options="{'no_create': True}"/>
+                    <field name="mia_consumption_account_id" invisible="not mia_enabled" options="{'no_create': True}"/>
+                    <field name="mia_scrap_account_id" invisible="not mia_enabled" options="{'no_create': True}"/>
+                    <field name="mia_gain_account_id" invisible="not mia_enabled" options="{'no_create': True}"/>
+                    <field name="mia_loss_account_id" invisible="not mia_enabled" options="{'no_create': True}"/>
+                    <div colspan="2" class="text-muted" invisible="not mia_enabled">
+                        Stock Valuation, Stock Input (interim received) and Stock Output (interim delivered)
+                        accounts above, and the Expense account (cost of goods sold), are proposed by default
+                        in inventory journal entries. Every proposed account remains editable before posting.
+                    </div>
+                </group>
+            </group>
+        </field>
+    </record>
+</odoo>

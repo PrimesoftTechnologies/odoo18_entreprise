@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mia_backfill_wizard_form" model="ir.ui.view">
+        <field name="name">mia.backfill.wizard.form</field>
+        <field name="model">mia.backfill.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Register Historical Movements">
+                <p>
+                    Creates accounting events for valuation layers of manually valued categories that were
+                    created before the module was installed (or while the category had the module disabled).
+                </p>
+                <group>
+                    <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                    <field name="mark_not_required"/>
+                    <field name="reason" invisible="not mark_not_required" required="mark_not_required"/>
+                </group>
+                <footer>
+                    <button name="action_register" type="object" string="Register" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mia_backfill_wizard" model="ir.actions.act_window">
+        <field name="name">Register Historical Movements</field>
+        <field name="res_model">mia.backfill.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

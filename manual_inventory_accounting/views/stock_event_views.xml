@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mia_stock_event_list" model="ir.ui.view">
+        <field name="name">mia.stock.event.list</field>
+        <field name="model">mia.stock.event</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-muted="state == 'not_required'"
+                  decoration-warning="state in ('not_accounted', 'reversed')" decoration-info="state == 'draft'">
+                <header>
+                    <button name="action_create_journal_entry" type="object" string="Create Journal Entry"
+                            class="btn-primary" groups="manual_inventory_accounting.group_mia_user"/>
+                </header>
+                <field name="name"/>
+                <field name="date"/>
+                <field name="picking_id" optional="show"/>
+                <field name="operation_type"/>
+                <field name="product_id"/>
+                <field name="categ_id" optional="hide"/>
+                <field name="cost_method" optional="hide"/>
+                <field name="quantity" sum="Quantity"/>
+                <field name="product_uom_id" optional="hide" groups="uom.group_uom"/>
+                <field name="unit_cost" optional="hide"/>
+                <field name="value" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="purpose_id" optional="show"/>
+                <field name="warehouse_id" optional="hide"/>
+                <field name="account_move_id" optional="show"/>
+                <field name="debit_account_id" optional="hide"/>
+                <field name="credit_account_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'posted'"
+                       decoration-info="state == 'draft'" decoration-warning="state in ('not_accounted', 'reversed')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mia_stock_event_form" model="ir.ui.view">
+        <field name="name">mia.stock.event.form</field>
+        <field name="model">mia.stock.event</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <button name="action_create_journal_entry" type="object" string="Create Journal Entry"
+                            class="oe_highlight" invisible="state not in ('not_accounted', 'reversed')"
+                            groups="manual_inventory_accounting.group_mia_user"/>
+                    <button name="action_mark_not_required" type="object" string="No Accounting Required"
+                            invisible="state not in ('not_accounted', 'reversed')"
+                            groups="manual_inventory_accounting.group_mia_manager"
+                            confirm="This movement will be excluded from manual inventory accounting. Continue?"/>
+                    <button name="action_restore" type="object" string="Restore"
+                            invisible="not excluded" groups="manual_inventory_accounting.group_mia_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="not_accounted,draft,posted"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_journal_entries" type="object" class="oe_stat_button"
+                                icon="fa-book" string="Journal Entries" invisible="not account_move_ids"/>
+                        <button name="action_open_valuation_layers" type="object" class="oe_stat_button"
+                                icon="fa-bar-chart" string="Valuation Layer" invisible="not svl_id"
+                                groups="stock.group_stock_manager"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Stock Movement">
+                            <field name="operation_type"/>
+                            <field name="product_id"/>
+                            <field name="categ_id"/>
+                            <field name="cost_method"/>
+                            <label for="quantity"/>
+                            <div class="o_row">
+                                <field name="quantity"/>
+                                <field name="product_uom_id" groups="uom.group_uom"/>
+                            </div>
+                            <field name="unit_cost"/>
+                            <field name="value"/>
+                            <field name="signed_value"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="date"/>
+                            <field name="picking_id" invisible="not picking_id"/>
+                            <field name="scrap_id" invisible="not scrap_id"/>
+                            <field name="stock_move_id"/>
+                            <field name="svl_id" groups="stock.group_stock_manager"/>
+                            <field name="location_id"/>
+                            <field name="location_dest_id"/>
+                            <field name="warehouse_id"/>
+                            <field name="partner_id" invisible="not partner_id"/>
+                            <field name="purpose_id" readonly="state not in ('not_accounted', 'reversed')"/>
+                            <field name="origin_event_id" invisible="not origin_event_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Accounting">
+                            <field name="account_move_id"/>
+                            <field name="journal_id"/>
+                            <field name="accounting_date"/>
+                            <field name="debit_account_id"/>
+                            <field name="credit_account_id"/>
+                            <field name="accounted_amount"/>
+                            <field name="amount_difference" invisible="not account_move_id"/>
+                            <field name="accounted_by"/>
+                            <field name="accounted_on"/>
+                            <field name="excluded" invisible="1"/>
+                            <field name="exclusion_reason" invisible="not excluded"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Entry History" name="history">
+                            <field name="account_move_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="journal_id"/>
+                                    <field name="ref"/>
+                                    <field name="reversed_entry_id" optional="show"/>
+                                    <field name="create_uid" string="Created By"/>
+                                    <field name="create_date" string="Created On"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Journal Items" name="items">
+                            <field name="account_move_line_ids">
+                                <list>
+                                    <field name="move_id"/>
+                                    <field name="date"/>
+                                    <field name="account_id"/>
+                                    <field name="name"/>
+                                    <field name="debit" sum="Debit"/>
+                                    <field name="credit" sum="Credit"/>
+                                    <field name="parent_state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Audit Log" name="audit">
+                            <field name="audit_log_ids">
+                                <list>
+                                    <field name="create_date"/>
+                                    <field name="user_id"/>
+                                    <field name="action"/>
+                                    <field name="account_move_name"/>
+                                    <field name="field_name" optional="hide"/>
+                                    <field name="old_value"/>
+                                    <field name="new_value"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_mia_stock_event_search" model="ir.ui.view">
+        <field name="name">mia.stock.event.search</field>
+        <field name="model">mia.stock.event</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="categ_id"/>
+                <field name="picking_id"/>
+                <field name="picking_type_id"/>
+                <field name="warehouse_id"/>
+                <field name="journal_id"/>
+                <field name="account_move_id"/>
+                <field name="purpose_id"/>
+                <field name="expense_account_id"/>
+                <field name="debit_account_id"/>
+                <field name="credit_account_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <filter name="to_account" string="To Account" domain="[('state', 'in', ('not_accounted', 'reversed'))]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="posted" string="Posted" domain="[('state', '=', 'posted')]"/>
+                <filter name="reversed" string="Reversed" domain="[('state', '=', 'reversed')]"/>
+                <filter name="not_required" string="No Accounting Required" domain="[('state', '=', 'not_required')]"/>
+                <separator/>
+                <filter name="receipts" string="Receipts" domain="[('operation_type', 'in', ('receipt', 'supplier_return'))]"/>
+                <filter name="consumption" string="Consumption" domain="[('operation_type', 'in', ('consumption', 'consumption_return'))]"/>
+                <filter name="deliveries" string="Deliveries" domain="[('operation_type', 'in', ('delivery', 'customer_return'))]"/>
+                <filter name="scrap" string="Scrap" domain="[('operation_type', 'in', ('scrap', 'scrap_return'))]"/>
+                <filter name="adjustments" string="Inventory Adjustments" domain="[('operation_type', 'in', ('adjustment_in', 'adjustment_out'))]"/>
+                <filter name="amount_difference" string="Amount Differences" domain="[('amount_difference', '!=', 0)]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_state" string="Accounting Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_operation" string="Operation" context="{'group_by': 'operation_type'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_categ" string="Product Category" context="{'group_by': 'categ_id'}"/>
+                    <filter name="group_picking_type" string="Operation Type" context="{'group_by': 'picking_type_id'}"/>
+                    <filter name="group_warehouse" string="Warehouse" context="{'group_by': 'warehouse_id'}"/>
+                    <filter name="group_journal" string="Journal" context="{'group_by': 'journal_id'}"/>
+                    <filter name="group_expense" string="Expense Account" context="{'group_by': 'expense_account_id'}"/>
+                    <filter name="group_purpose" string="Consumption Purpose" context="{'group_by': 'purpose_id'}"/>
+                    <filter name="group_company" string="Company" context="{'group_by': 'company_id'}" groups="base.group_multi_company"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_mia_stock_event_pivot" model="ir.ui.view">
+        <field name="name">mia.stock.event.pivot</field>
+        <field name="model">mia.stock.event</field>
+        <field name="arch" type="xml">
+            <pivot string="Manual Inventory Accounting" sample="1">
+                <field name="categ_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="qty_received" type="measure"/>
+                <field name="qty_consumed" type="measure"/>
+                <field name="qty_scrapped" type="measure"/>
+                <field name="qty_delivered" type="measure"/>
+                <field name="qty_adjusted" type="measure"/>
+                <field name="value" type="measure"/>
+                <field name="signed_value" type="measure"/>
+                <field name="accounted_amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_mia_stock_event_graph" model="ir.ui.view">
+        <field name="name">mia.stock.event.graph</field>
+        <field name="model">mia.stock.event</field>
+        <field name="arch" type="xml">
+            <graph string="Manual Inventory Accounting" type="bar" sample="1">
+                <field name="operation_type"/>
+                <field name="state"/>
+                <field name="value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_mia_stock_event" model="ir.actions.act_window">
+        <field name="name">Inventory Accounting Events</field>
+        <field name="res_model">mia.stock.event</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'search_default_to_account': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No stock movement waiting for accounting</p>
+            <p>Every validated stock movement of a manually valued product category appears here
+               until its journal entry is created.</p>
+        </field>
+    </record>
+
+    <record id="action_server_mia_create_entry" model="ir.actions.server">
+        <field name="name">Create Journal Entry</field>
+        <field name="model_id" ref="model_mia_stock_event"/>
+        <field name="binding_model_id" ref="model_mia_stock_event"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[Command.link(ref('group_mia_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_create_journal_entry()</field>
+    </record>
+
+    <record id="action_server_mia_not_required" model="ir.actions.server">
+        <field name="name">Mark as No Accounting Required</field>
+        <field name="model_id" ref="model_mia_stock_event"/>
+        <field name="binding_model_id" ref="model_mia_stock_event"/>
+        <field name="binding_view_types">list</field>
+        <field name="groups_id" eval="[Command.link(ref('group_mia_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">records.action_mark_not_required()</field>
+    </record>
+
+    <!-- Audit log -->
+    <record id="view_mia_audit_log_list" model="ir.ui.view">
+        <field name="name">mia.audit.log.list</field>
+        <field name="model">mia.audit.log</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" edit="0">
+                <field name="create_date"/>
+                <field name="user_id"/>
+                <field name="action"/>
+                <field name="account_move_name"/>
+                <field name="event_id"/>
+                <field name="picking_id"/>
+                <field name="product_id"/>
+                <field name="field_name" optional="hide"/>
+                <field name="old_value"/>
+                <field name="new_value"/>
+                <field name="note"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_mia_audit_log_search" model="ir.ui.view">
+        <field name="name">mia.audit.log.search</field>
+        <field name="model">mia.audit.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="account_move_name"/>
+                <field name="picking_id"/>
+                <field name="product_id"/>
+                <field name="user_id"/>
+                <filter name="changes" string="Account / Amount Changes"
+                        domain="[('action', 'in', ('account_change', 'amount_change', 'analytic_change'))]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_action" string="Action" context="{'group_by': 'action'}"/>
+                    <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_mia_audit_log" model="ir.actions.act_window">
+        <field name="name">Inventory Accounting Audit Log</field>
+        <field name="res_model">mia.audit.log</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>
