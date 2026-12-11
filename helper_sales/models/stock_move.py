@@ -62,3 +62,16 @@ class StockMove(models.Model):
                 total = ratio_uom._compute_quantity(total, kg_uom, round=False)
 
             move.amount_ratio_total = round(total, 2)
+
+    def _prepare_account_move_line(self, *args, **kwargs):
+        res = super()._prepare_account_move_line(*args, **kwargs)
+        self.ensure_one()
+        if not self.analytic_distribution:
+            return res
+
+        for cmd in res:
+            if isinstance(cmd, (list, tuple)) and len(cmd) >= 3 and isinstance(cmd[2], dict):
+                line_vals = cmd[2]
+                if not line_vals.get("analytic_distribution"):
+                    line_vals["analytic_distribution"] = self.analytic_distribution
+        return res
