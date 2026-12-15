@@ -289,6 +289,19 @@ class PurchaseOrder(models.Model):
                     f"Purchase Order {duplicate.name}. Duplicate Vendor Reference is not allowed."
                 )
 
+    def write(self, vals):
+        if 'partner_ref' in vals:
+            for order in self:
+                if (
+                    order.approval_enabled
+                    and order.approval_stage not in ('none', 'rejected')
+                    and (vals.get('partner_ref') or '').strip() != (order.partner_ref or '').strip()
+                ):
+                    raise UserError(
+                        f"Vendor Reference on {order.name} cannot be modified after submitting for approval."
+                    )
+        return super().write(vals)
+
     def action_submit_for_approval(self):
         for order in self:
             if not order.company_id.purchase_approval_required:
