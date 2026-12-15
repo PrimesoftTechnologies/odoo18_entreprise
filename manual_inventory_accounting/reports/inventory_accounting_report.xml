@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_mia_reconciliation" model="ir.actions.report">
+        <field name="name">Inventory Accounting Reconciliation</field>
+        <field name="model">mia.reconciliation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">manual_inventory_accounting.report_mia_reconciliation</field>
+        <field name="report_file">manual_inventory_accounting.report_mia_reconciliation</field>
+        <field name="print_report_name">'Inventory Accounting Reconciliation %s' % (object.date_to)</field>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_mia_reconciliation">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="doc.company_id"/>
+                    <div class="page">
+                        <h3>Inventory Accounting Reconciliation</h3>
+                        <p>
+                            <strong>Company:</strong> <span t-field="doc.company_id"/> —
+                            <strong>Period:</strong> <span t-field="doc.date_from"/> to <span t-field="doc.date_to"/>
+                        </p>
+                        <p>
+                            Accounting errors: <strong t-out="doc.error_count"/> ·
+                            Genuine outstanding: <strong t-out="doc.outstanding_count"/> ·
+                            To review: <strong t-out="doc.review_count"/>
+                        </p>
+                        <t t-set="sections" t-value="dict(doc.line_ids._fields['section'].selection)"/>
+                        <t t-set="severities" t-value="dict(doc.line_ids._fields['severity'].selection)"/>
+                        <t t-foreach="sections" t-as="section_key">
+                            <t t-set="lines" t-value="doc.line_ids.filtered(lambda l: l.section == section_key)"/>
+                            <h5 class="mt-4" t-out="sections[section_key]"/>
+                            <p t-if="not lines" class="text-muted">Nothing to report.</p>
+                            <table t-if="lines" class="table table-sm o_main_table">
+                                <thead>
+                                    <tr>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Description</th>
+                                        <th>Reference</th>
+                                        <th>Account</th>
+                                        <th class="text-end">Amount</th>
+                                        <th class="text-end">Expected</th>
+                                        <th class="text-end">Difference</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="lines" t-as="line">
+                                        <td t-out="severities.get(line.severity)"/>
+                                        <td><span t-field="line.date"/></td>
+                                        <td>
+                                            <span t-field="line.name"/>
+                                            <t t-if="line.product_id"><br/><small t-field="line.product_id"/></t>
+                                        </td>
+                                        <td>
+                                            <span t-if="line.picking_id" t-field="line.picking_id.name"/>
+                                            <span t-if="line.account_move_id"> <t t-out="line.account_move_id.name"/></span>
+                                        </td>
+                                        <td><span t-if="line.account_id" t-field="line.account_id.code"/></td>
+                                        <td class="text-end"><span t-field="line.amount"/></td>
+                                        <td class="text-end"><span t-field="line.expected_amount"/></td>
+                                        <td class="text-end"><span t-field="line.difference"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Accounting summary of a stock operation -->
+    <record id="action_report_mia_picking" model="ir.actions.report">
+        <field name="name">Inventory Accounting Summary</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">manual_inventory_accounting.report_mia_picking</field>
+        <field name="report_file">manual_inventory_accounting.report_mia_picking</field>
+        <field name="print_report_name">'Inventory Accounting - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="stock.model_stock_picking"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[Command.link(ref('group_mia_user'))]"/>
+    </record>
+
+    <template id="report_mia_picking">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3>Inventory Accounting – <span t-field="o.name"/></h3>
+                        <p>
+                            <strong>Operation type:</strong> <span t-field="o.picking_type_id"/> ·
+                            <strong>Done:</strong> <span t-field="o.date_done"/> ·
+                            <strong>Status:</strong> <span t-field="o.mia_accounting_status"/>
+                        </p>
+                        <table class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th><th>Operation</th><th class="text-end">Quantity</th>
+                                    <th class="text-end">Unit Cost</th><th class="text-end">Value</th>
+                                    <th>Debit</th><th>Credit</th><th>Entry</th><th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.mia_event_ids" t-as="ev">
+                                    <td><span t-field="ev.product_id"/></td>
+                                    <td><span t-field="ev.operation_type"/></td>
+                                    <td class="text-end"><span t-field="ev.quantity"/></td>
+                                    <td class="text-end"><span t-field="ev.unit_cost"/></td>
+                                    <td class="text-end"><span t-field="ev.value"/></td>
+                                    <td><span t-field="ev.debit_account_id.code"/></td>
+                                    <td><span t-field="ev.credit_account_id.code"/></td>
+                                    <td><span t-field="ev.account_move_id.name"/></td>
+                                    <td><span t-field="ev.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

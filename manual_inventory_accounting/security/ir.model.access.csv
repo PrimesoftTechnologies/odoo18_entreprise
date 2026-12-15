@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_mia_purpose_stock_user,mia.consumption.purpose stock user,model_mia_consumption_purpose,stock.group_stock_user,1,0,0,0
+access_mia_purpose_user,mia.consumption.purpose user,model_mia_consumption_purpose,group_mia_user,1,0,0,0
+access_mia_purpose_manager,mia.consumption.purpose manager,model_mia_consumption_purpose,group_mia_manager,1,1,1,1
+access_mia_purpose_account_stock_user,mia.consumption.purpose.account stock user,model_mia_consumption_purpose_account,stock.group_stock_user,1,0,0,0
+access_mia_purpose_account_user,mia.consumption.purpose.account user,model_mia_consumption_purpose_account,group_mia_user,1,0,0,0
+access_mia_purpose_account_manager,mia.consumption.purpose.account manager,model_mia_consumption_purpose_account,group_mia_manager,1,1,1,1
+access_mia_event_stock_user,mia.stock.event stock user,model_mia_stock_event,stock.group_stock_user,1,0,0,0
+access_mia_event_user,mia.stock.event user,model_mia_stock_event,group_mia_user,1,1,0,0
+access_mia_event_manager,mia.stock.event manager,model_mia_stock_event,group_mia_manager,1,1,0,0
+access_mia_audit_log_user,mia.audit.log user,model_mia_audit_log,group_mia_user,1,0,0,0
+access_mia_wizard_user,mia.accounting.wizard user,model_mia_accounting_wizard,group_mia_user,1,1,1,1
+access_mia_wizard_line_user,mia.accounting.wizard.line user,model_mia_accounting_wizard_line,group_mia_user,1,1,1,1
+access_mia_wizard_excluded_user,mia.accounting.wizard.excluded user,model_mia_accounting_wizard_excluded,group_mia_user,1,1,1,1
+access_mia_reconciliation_user,mia.reconciliation user,model_mia_reconciliation,group_mia_user,1,1,1,1
+access_mia_reconciliation_line_user,mia.reconciliation.line user,model_mia_reconciliation_line,group_mia_user,1,1,1,1
+access_mia_backfill_manager,mia.backfill.wizard manager,model_mia_backfill_wizard,group_mia_manager,1,1,1,1
