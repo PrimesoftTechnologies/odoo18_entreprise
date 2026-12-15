@@ -40,46 +40,6 @@ class PurchaseOrder(models.Model):
     )
 
     # ==========================================================
-    # VENDOR REFERENCE (NO DUPLICATES & LOCK AFTER SET)
-    # ==========================================================
-
-    @api.constrains('partner_ref', 'company_id', 'state')
-    def _check_duplicate_partner_ref(self):
-        for order in self:
-            if not order.partner_ref:
-                continue
-
-            ref = order.partner_ref.strip()
-            if not ref:
-                continue
-
-            domain = [
-                ('id', '!=', order.id),
-                ('state', '!=', 'cancel'),
-                ('partner_ref', '=ilike', ref),
-                ('company_id', '=', order.company_id.id),
-            ]
-            duplicate = self.search(domain, limit=1)
-            if duplicate:
-                raise UserError(
-                    f"Vendor Reference '{order.partner_ref}' is already used on "
-                    f"Purchase Order {duplicate.name}. Duplicate Vendor Reference is not allowed."
-                )
-
-    def write(self, vals):
-        if 'partner_ref' in vals:
-            for order in self:
-                old_ref = (order.partner_ref or '').strip()
-                new_ref = (vals.get('partner_ref') or '').strip()
-                if old_ref and new_ref != old_ref:
-                    raise UserError(
-                        f"Vendor Reference '{order.partner_ref}' has already been set on "
-                        f"{order.name} and cannot be modified."
-                    )
-
-        return super().write(vals)
-
-    # ==========================================================
     # APPROVAL ENABLED
     # ==========================================================
 
@@ -184,6 +144,7 @@ class PurchaseOrder(models.Model):
     )
 
     @api.depends(
+        'state',
         'approval_stage',
         'company_id.procurement_manager_ids',
         'company_id.finance_manager_ids',
@@ -310,6 +271,24 @@ class PurchaseOrder(models.Model):
 
             order.approval_statusbar = order.state
 
+    def _check_duplicate_partner_ref_on_submit(self):
+        for order in self:
+            ref = (order.partner_ref or '').strip()
+            if not ref:
+                continue
+
+            duplicate = self.search([
+                ('id', '!=', order.id),
+                ('state', '!=', 'cancel'),
+                ('company_id', '=', order.company_id.id),
+                ('partner_ref', '=ilike', ref),
+            ], limit=1)
+            if duplicate:
+                raise UserError(
+                    f"Vendor Reference '{order.partner_ref}' is already used on "
+                    f"Purchase Order {duplicate.name}. Duplicate Vendor Reference is not allowed."
+                )
+
     def action_submit_for_approval(self):
         for order in self:
             if not order.company_id.purchase_approval_required:
@@ -336,6 +315,9 @@ class PurchaseOrder(models.Model):
                     "This purchase order has already been submitted "
                     "or processed through the approval workflow."
                 )
+
+            # --- UKAGUZI WA VENDOR REFERENCE WAKATI WA SUBMIT FOR APPROVAL ---
+            order._check_duplicate_partner_ref_on_submit()
 
             # --- UKAGUZI WA ATTACHMENT WAMEHAMISHIA HAPA (SUBMIT FOR APPROVAL) ---
             attachment_count = self.env['ir.attachment'].search_count([
