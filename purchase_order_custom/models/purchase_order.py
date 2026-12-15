@@ -40,6 +40,46 @@ class PurchaseOrder(models.Model):
     )
 
     # ==========================================================
+    # VENDOR REFERENCE (NO DUPLICATES & LOCK AFTER SET)
+    # ==========================================================
+
+    @api.constrains('partner_ref', 'company_id', 'state')
+    def _check_duplicate_partner_ref(self):
+        for order in self:
+            if not order.partner_ref:
+                continue
+
+            ref = order.partner_ref.strip()
+            if not ref:
+                continue
+
+            domain = [
+                ('id', '!=', order.id),
+                ('state', '!=', 'cancel'),
+                ('partner_ref', '=ilike', ref),
+                ('company_id', '=', order.company_id.id),
+            ]
+            duplicate = self.search(domain, limit=1)
+            if duplicate:
+                raise UserError(
+                    f"Vendor Reference '{order.partner_ref}' is already used on "
+                    f"Purchase Order {duplicate.name}. Duplicate Vendor Reference is not allowed."
+                )
+
+    def write(self, vals):
+        if 'partner_ref' in vals:
+            for order in self:
+                old_ref = (order.partner_ref or '').strip()
+                new_ref = (vals.get('partner_ref') or '').strip()
+                if old_ref and new_ref != old_ref:
+                    raise UserError(
+                        f"Vendor Reference '{order.partner_ref}' has already been set on "
+                        f"{order.name} and cannot be modified."
+                    )
+
+        return super().write(vals)
+
+    # ==========================================================
     # APPROVAL ENABLED
     # ==========================================================
 
