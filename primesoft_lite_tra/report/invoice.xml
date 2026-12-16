@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- In the invoice body rather than a layout, so it prints with any document layout -->
+    <template id="report_invoice_document_tralite" inherit_id="account.report_invoice_document">
+        <xpath expr="//div[hasclass('page')]" position="inside">
+            <div t-if="o.tralite_status == 'success' and o.tralite_qr_code" class="row mt-4"
+                 style="page-break-inside: avoid;">
+                <div class="col-auto">
+                    <img t-att-src="image_data_uri(o.tralite_qr_code)" style="height:100px;" alt="TRA QR"/>
+                </div>
+                <div class="col">
+                    <div t-if="o.tralite_receipt_number"><strong>TRA Receipt No: </strong><span t-esc="o.tralite_receipt_number"/></div>
+                    <div t-if="o.tralite_verification_code"><strong>Verification Code: </strong><span t-esc="o.tralite_verification_code"/></div>
+                    <div t-if="o.tralite_verify_link"><strong>Verification Link: </strong><span t-esc="o.tralite_verify_link"/></div>
+                </div>
+            </div>
+        </xpath>
+    </template>
+</odoo>

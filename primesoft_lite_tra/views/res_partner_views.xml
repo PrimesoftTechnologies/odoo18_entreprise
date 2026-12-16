@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_tralite_form" model="ir.ui.view">
+        <field name="name">res.partner.tralite.form</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='vat']" position="after">
+                <field name="tralite_tin" placeholder="e.g. 100-985-912" readonly="parent_id"
+                       groups="account.group_account_readonly,account.group_account_invoice"/>
+                <field name="tralite_vrn" placeholder="e.g. 40-041972-Q" readonly="parent_id"
+                       groups="account.group_account_readonly,account.group_account_invoice"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

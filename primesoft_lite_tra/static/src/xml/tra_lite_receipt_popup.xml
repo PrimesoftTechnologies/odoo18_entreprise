@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="primesoft_lite_tra.ReceiptPopup">
+        <t t-if="state.visible and state.snap">
+            <t t-set="s" t-value="state.snap"/>
+            <div class="ptr-overlay">
+                <t t-foreach="[state.token]" t-as="tk" t-key="tk">
+                    <div class="ptr-stack"
+                         t-att-class="{'ptr-leaving': state.leaving, 'ptr-done': state.phase === 'done'}">
+
+                        <!-- ===== CARD ===== -->
+                        <div class="ptr-card">
+                            <div class="ptr-card-inner">
+                                <div class="ptr-top">
+                                    <img t-if="s.logoUrl" class="ptr-logo" t-att-src="s.logoUrl"
+                                         t-on-error="onImgError" alt=""/>
+                                    <span class="ptr-company" t-esc="s.companyName"/>
+                                    <button class="ptr-x" t-on-click="close" title="Close">✕</button>
+                                </div>
+                                <div class="ptr-main">
+                                    <div class="ptr-left">
+                                        <div class="ptr-title">Receipt generated</div>
+                                        <div class="ptr-sub">
+                                            <t t-esc="s.itemsLabel"/> · <t t-esc="s.receiptNumber or s.invoiceRef"/>
+                                        </div>
+                                    </div>
+                                    <div class="ptr-amount" t-esc="s.totalStr"/>
+                                </div>
+                                <div class="ptr-status">
+                                    <div class="ptr-statusline">
+                                        <span t-if="state.phase === 'done'" class="ptr-ico ptr-ok">✓</span>
+                                        <span t-else="" class="ptr-spinner"/>
+                                        <span class="ptr-statustext">
+                                            <t t-if="state.phase === 'done'">Receipt ready</t>
+                                            <t t-else="">Preparing the receipt…</t>
+                                        </span>
+                                    </div>
+                                    <div class="ptr-progress"><span/></div>
+                                </div>
+                                <div class="ptr-actions" t-if="state.phase === 'done'">
+                                    <button class="ptr-btn" t-on-click="print">
+                                        <svg class="ptr-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="6 9 6 2 18 2 18 9"/>
+                                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+                                            <rect x="6" y="14" width="12" height="8"/>
+                                        </svg>
+                                        <span>Print</span>
+                                    </button>
+                                    <button class="ptr-btn ptr-btn-primary" t-on-click="close">Done</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ===== RECEIPT COMING OUT ===== -->
+                        <div class="ptr-slot">
+                            <div class="ptr-paper">
+                                <div class="ptr-p-head">
+                                    <img t-if="s.logoUrl" class="ptr-p-logo" t-att-src="s.logoUrl"
+                                         t-on-error="onImgError" alt=""/>
+                                    <div class="ptr-p-co" t-esc="s.companyName"/>
+                                    <div t-foreach="s.headerLines" t-as="h" t-key="h_index" t-esc="h"/>
+                                    <div t-if="s.efdSerial">EFD Serial: <t t-esc="s.efdSerial"/></div>
+                                </div>
+                                <div class="ptr-dash"/>
+                                <div class="ptr-p-head">
+                                    <div>TRA FISCAL RECEIPT</div>
+                                    <div class="ptr-track" t-if="s.receiptNumber" t-esc="s.receiptNumber"/>
+                                </div>
+                                <div class="ptr-meta">
+                                    <div><span>Invoice</span><span t-esc="s.invoiceRef"/></div>
+                                    <div t-if="s.date"><span>Date</span><span t-esc="s.date"/></div>
+                                    <div t-if="s.customer"><span>Customer</span><span t-esc="s.customer"/></div>
+                                    <div t-if="s.customerId"><span>ID</span><span t-esc="s.customerId"/></div>
+                                    <div t-if="s.payment"><span>Payment</span><span t-esc="s.payment"/></div>
+                                </div>
+                                <div class="ptr-dash"/>
+                                <div t-foreach="s.lines" t-as="l" t-key="l_index" class="ptr-line">
+                                    <div class="ptr-line-top">
+                                        <span t-esc="l.name"/><span t-esc="l.total"/>
+                                    </div>
+                                    <div class="ptr-line-sub">
+                                        <t t-esc="l.qty"/> × <t t-esc="l.unit"/>
+                                        <t t-if="l.code"> [<t t-esc="l.code"/>]</t>
+                                    </div>
+                                </div>
+                                <div class="ptr-dash"/>
+                                <div class="ptr-meta">
+                                    <div><span>Untaxed Amount</span><span t-esc="s.untaxedStr"/></div>
+                                    <div><span>VAT</span><span t-esc="s.vatStr"/></div>
+                                </div>
+                                <div class="ptr-total"><span>TOTAL</span><span t-esc="s.totalStr"/></div>
+                                <div class="ptr-dash"/>
+                                <div class="ptr-p-head" t-if="s.verificationCode">
+                                    <div>VERIFICATION CODE</div>
+                                    <div class="ptr-verify" t-esc="s.verificationCode"/>
+                                </div>
+                                <div class="ptr-qr" t-if="s.qr">
+                                    <img t-att-src="s.qr" alt="TRA QR"/>
+                                </div>
+                                <div class="ptr-p-head ptr-p-foot">
+                                    <div t-if="s.verifyLink" class="ptr-link" t-esc="s.verifyLink"/>
+                                    <div>Thank you for your business</div>
+                                </div>
+                                <div class="ptr-zig"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </t>
+</templates>

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_tra_lite_root" name="TRA Management"
+              web_icon="primesoft_lite_tra,static/description/icon.png"
+              groups="account.group_account_readonly,account.group_account_invoice" sequence="96"/>
+
+    <menuitem id="menu_tra_lite_dashboard" name="Dashboard" parent="menu_tra_lite_root"
+              action="action_tra_lite_dashboard" sequence="5"/>
+
+    <menuitem id="menu_tra_lite_receipts" name="Receipts" parent="menu_tra_lite_root" sequence="10"/>
+    <menuitem id="menu_tra_lite_receipts_list" name="All TRA Receipts" parent="menu_tra_lite_receipts"
+              action="action_tra_lite_receipt" sequence="10"/>
+    <menuitem id="menu_tra_lite_receipts_replaced" name="Replaced Receipts" parent="menu_tra_lite_receipts"
+              action="action_tra_lite_receipt_replaced" sequence="15"/>
+    <menuitem id="menu_tra_lite_receipts_and_missing" name="Invoice Without Receipt"
+              parent="menu_tra_lite_receipts" action="action_tra_lite_receipt_invoice_report" sequence="20"/>
+
+    <menuitem id="menu_tra_lite_reports" name="Reports" parent="menu_tra_lite_root" sequence="20"/>
+    <menuitem id="menu_tra_lite_zreports" name="Z-Reports" parent="menu_tra_lite_reports"
+              action="action_tra_lite_zreport" sequence="10"/>
+    <menuitem id="menu_tra_lite_zreport_sync" name="Sync Z-Reports" parent="menu_tra_lite_reports"
+              action="action_tra_lite_zreport_wizard" groups="account.group_account_invoice" sequence="20"/>
+    <!-- <menuitem id="menu_tra_lite_zreport_print" name="Print Z-Report" parent="menu_tra_lite_reports"
+              action="action_tra_lite_zreport_print_wizard"
+              groups="account.group_account_invoice,account.group_account_readonly" sequence="25"/> -->
+    <menuitem id="menu_tra_lite_periodic" name="Periodic Reports" parent="menu_tra_lite_reports"
+              action="action_tra_lite_periodic" sequence="30"/>
+    <menuitem id="menu_tra_lite_periodic_fetch" name="Fetch Periodic Report" parent="menu_tra_lite_reports"
+              action="action_tra_lite_periodic_wizard" groups="account.group_account_invoice" sequence="40"/>
+
+    <menuitem id="menu_tra_lite_config" name="Configuration" parent="menu_tra_lite_root"
+              groups="account.group_account_manager" sequence="90"/>
+    <menuitem id="menu_tra_lite_api_settings" name="API Settings" parent="menu_tra_lite_config"
+              action="action_tra_lite_config" sequence="10"/>
+</odoo>

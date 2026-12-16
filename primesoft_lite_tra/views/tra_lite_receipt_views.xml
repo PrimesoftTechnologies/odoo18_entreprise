@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tra_lite_receipt_list" model="ir.ui.view">
+        <field name="name">tra.lite.receipt.list</field>
+        <field name="model">tra.lite.receipt</field>
+        <field name="arch" type="xml">
+            <list string="TRA Receipts" create="0" edit="0"
+                  decoration-danger="status == 'failed'" decoration-warning="status == 'pending'"
+                  decoration-muted="status == 'replaced'">
+                <field name="receipt_date"/>
+                <field name="trader_invoice_no"/>
+                <field name="receipt_number"/>
+                <field name="verification_code" optional="hide"/>
+                <field name="customer_name"/>
+                <field name="total_amount" sum="Total"/>
+                <field name="total_vat" sum="VAT"/>
+                <field name="currency_id" optional="hide"/>
+                <field name="efd_serial" optional="hide"/>
+                <field name="company_id" optional="hide" groups="base.group_multi_company"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'success'"
+                       decoration-danger="status == 'failed'"
+                       decoration-warning="status == 'pending'"
+                       decoration-muted="status == 'replaced'"/>
+                <field name="is_latest" optional="hide"/>
+                <field name="is_replaced" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tra_lite_receipt_form" model="ir.ui.view">
+        <field name="name">tra.lite.receipt.form</field>
+        <field name="model">tra.lite.receipt</field>
+        <field name="arch" type="xml">
+            <form string="TRA Receipt" create="0" edit="0">
+                <header>
+                    <button name="action_print_receipt" type="object" string="Print TRA Receipt"
+                            class="btn-primary" icon="fa-print"
+                            groups="account.group_account_invoice,account.group_account_readonly"/>
+                    <button name="action_verify_tra_portal" type="object" string="Verify on TRA Portal"
+                            icon="fa-external-link"
+                            invisible="status not in ('success', 'replaced')"
+                            groups="account.group_account_invoice,account.group_account_readonly"/>
+                    <button name="action_print_justification" type="object" string="Print Justification"
+                            class="btn-secondary" icon="fa-print"
+                            invisible="not is_replaced and status != 'replaced'"
+                            groups="account.group_account_invoice,account.group_account_readonly,account.group_account_manager"/>
+                    <button name="%(action_tra_lite_receipt_replace_wizard)d" type="action"
+                            string="Replace Receipt"
+                            class="btn-secondary" icon="fa-retweet"
+                            invisible="not move_id or not is_latest or status == 'replaced'"
+                            groups="account.group_account_manager"/>
+                    <button name="action_check_status" type="object" string="Check Status"
+                            class="btn-primary" icon="fa-refresh" invisible="status != 'pending'"
+                            groups="account.group_account_invoice"/>
+                    <button name="action_mark_failed" type="object" string="Mark as Failed"
+                            icon="fa-times" invisible="status != 'pending'"
+                            groups="account.group_account_manager"
+                            confirm="Only do this after confirming at the provider that no receipt exists. Continue?"/>
+                    <field name="status" widget="statusbar" statusbar_visible="pending,success,failed,replaced"/>
+                </header>
+                <sheet>
+                    <div class="tra_replaced_ribbon" invisible="not is_replaced and status != 'replaced'">
+                        <span>REPLACED</span>
+                    </div>
+                    <div class="alert alert-secondary mb-3" role="alert"
+                         invisible="not is_replaced and status != 'replaced'">
+                        <span>This receipt was issued at TRA, then marked as wrong. It is kept unchanged.</span>
+                        <span invisible="not replacement_receipt_id">
+                            Correct receipt: <field name="replacement_receipt_id" nolabel="1" readonly="1" class="fw-bold"/>.
+                        </span>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="status != 'failed'">
+                        <field name="error_message" readonly="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="status != 'pending'">
+                        <field name="error_message" readonly="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="trader_invoice_no"/></h1>
+                    </div>
+                    <group>
+                        <group string="Receipt Details">
+                            <field name="receipt_number"/>
+                            <field name="verification_code"/>
+                            <field name="receipt_date"/>
+                            <field name="receipt_datetime" string="Receipt Time"/>
+                            <field name="verify_link" widget="url"/>
+                            <field name="remote_id"/>
+                            <field name="endpoint"/>
+                            <field name="efd_serial"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Source">
+                            <field name="trader_invoice_no" string="Invoice Reference"/>
+                            <field name="receipt_date" string="Invoice Date"/>
+                            <field name="move_id"/>
+                            <field name="replaced_receipt_id" invisible="not replaced_receipt_id"/>
+                            <field name="replacement_receipt_id" invisible="not replacement_receipt_id"/>
+                            <field name="payment_type"/>
+                            <field name="is_latest"/>
+                        </group>
+                        <group string="TRA Verification QR Code">
+                            <field name="qr_code_image" widget="image" nolabel="1" options="{'size': [160, 160]}"/>
+                            <div class="mt-1 fw-semibold" invisible="not verification_code">
+                                Code: <field name="verification_code" nolabel="1" readonly="1"/>
+                            </div>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Customer and Payment">
+                            <field name="customer_name"/>
+                            <field name="customer_id_type"/>
+                            <field name="customer_id"/>
+                            <field name="customer_phone"/>
+                        </group>
+                        <group string="Amounts">
+                            <field name="currency_id"/>
+                            <field name="exchange_rate"/>
+                            <field name="total_amount"/>
+                            <field name="total_vat"/>
+                        </group>
+                    </group>
+                    <group string="Replacement Justification" invisible="not is_replaced and status != 'replaced'">
+                        <group>
+                            <field name="replacement_mode"/>
+                            <field name="replacement_reason"/>
+                            <field name="replaced_by_user_id"/>
+                            <field name="replaced_at"/>
+                        </group>
+                        <group>
+                            <field name="replacement_explanation"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Items" name="items">
+                            <field name="item_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="qty"/>
+                                    <field name="unit_price"/>
+                                    <field name="discount"/>
+                                    <field name="net"/>
+                                    <field name="tax"/>
+                                    <field name="amount"/>
+                                    <field name="tax_code"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Request Sent" name="request" groups="account.group_account_manager">
+                            <field name="request_payload"/>
+                        </page>
+                        <page string="Response" name="response" groups="account.group_account_manager">
+                            <field name="response_raw"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tra_lite_receipt_search" model="ir.ui.view">
+        <field name="name">tra.lite.receipt.search</field>
+        <field name="model">tra.lite.receipt</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="trader_invoice_no"/>
+                <field name="receipt_number"/>
+                <field name="verification_code"/>
+                <field name="customer_name" string="Customer"/>
+                <field name="customer_id" string="Customer TIN / ID"/>
+                <field name="customer_phone" string="Customer Phone"/>
+                <field name="move_id" string="Invoice"/>
+                <filter name="success" string="Success" domain="[('status', '=', 'success')]"/>
+                <filter name="replaced" string="Replaced" domain="[('status', '=', 'replaced')]"/>
+                <filter name="failed" string="Failed" domain="[('status', '=', 'failed')]"/>
+                <filter name="pending" string="Result Unknown" domain="[('status', '=', 'pending')]"/>
+                <separator/>
+                <filter name="latest" string="Latest Attempt Only" domain="[('is_latest', '=', True)]"/>
+                <filter name="replaced_attempts" string="Replaced Receipts" domain="[('is_replaced', '=', True)]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                    <filter name="group_customer" string="Customer" context="{'group_by': 'customer_name'}"/>
+                    <filter name="group_date" string="Receipt Date" context="{'group_by': 'receipt_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_tra_lite_receipt" model="ir.actions.act_window">
+        <field name="name">TRA Receipts</field>
+        <field name="res_model">tra.lite.receipt</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_tra_lite_receipt_replaced" model="ir.actions.act_window">
+        <field name="name">Replaced Receipts</field>
+        <field name="res_model">tra.lite.receipt</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_replaced', '=', True)]</field>
+        <field name="context">{'search_default_replaced_attempts': 1}</field>
+    </record>
+</odoo>

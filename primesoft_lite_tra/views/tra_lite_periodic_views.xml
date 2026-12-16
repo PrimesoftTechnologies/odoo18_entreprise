@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tra_lite_periodic_list" model="ir.ui.view">
+        <field name="name">tra.lite.periodic.report.list</field>
+        <field name="model">tra.lite.periodic.report</field>
+        <field name="arch" type="xml">
+            <list string="Periodic Reports" create="0" edit="0">
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="receipts_count"/>
+                <field name="total_vat"/>
+                <field name="total_amount"/>
+                <field name="fetched_on"/>
+                <field name="fetched_by" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_tra_lite_periodic_form" model="ir.ui.view">
+        <field name="name">tra.lite.periodic.report.form</field>
+        <field name="model">tra.lite.periodic.report</field>
+        <field name="arch" type="xml">
+            <form string="Periodic Report" create="0" edit="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="receipts_count"/>
+                        </group>
+                        <group>
+                            <field name="total_amount"/>
+                            <field name="total_vat"/>
+                            <field name="fetched_on"/>
+                            <field name="fetched_by"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Raw Response" name="raw"><field name="raw_json"/></page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tra_lite_periodic" model="ir.actions.act_window">
+        <field name="name">Periodic Reports</field>
+        <field name="res_model">tra.lite.periodic.report</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

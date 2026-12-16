@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tra_lite_config_form" model="ir.ui.view">
+        <field name="name">tra.lite.config.form</field>
+        <field name="model">tra.lite.config</field>
+        <field name="arch" type="xml">
+            <form string="TRA Lite Configuration">
+                <header>
+                    <button name="action_test_connection" type="object" string="Test Connection"
+                            class="btn-primary" icon="fa-plug"/>
+                    <field name="connection_status" widget="statusbar"
+                           statusbar_visible="not_tested,connected,failed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Configuration Name"/></h1>
+                    </div>
+                    <group>
+                        <group string="API Access">
+                            <field name="api_base_url"/>
+                            <field name="api_username"/>
+                            <field name="api_password" password="True"/>
+                            <field name="request_timeout"/>
+                        </group>
+                        <group string="Connection">
+                            <field name="last_connection"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Company and EFD Machine">
+                        <group>
+                            <field name="company_id" options="{'no_create': True}"/>
+                            <field name="efd_serial" required="1" placeholder="e.g. 10TZ101234"/>
+                        </group>
+                        <group>
+                            <field name="send_efd_serial"/>
+                            <field name="efd_serial_param" invisible="not send_efd_serial"
+                                   required="send_efd_serial"/>
+                        </group>
+                    </group>
+                    <group string="Receipts">
+                        <group>
+                            <field name="api_mode"/>
+                            <field name="company_tin" invisible="api_mode != 'generate_invoices'"
+                                   required="api_mode == 'generate_invoices'" placeholder="e.g. 100-985-918"/>
+                            <field name="default_payment_type"/>
+                            <field name="default_tax_code"/>
+                        </group>
+                        <group>
+                            <field name="auto_generate_receipt"/>
+                            <field name="go_live_date"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_tra_lite_config_list" model="ir.ui.view">
+        <field name="name">tra.lite.config.list</field>
+        <field name="model">tra.lite.config</field>
+        <field name="arch" type="xml">
+            <list string="TRA Lite Configurations">
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="efd_serial"/>
+                <field name="api_base_url"/>
+                <field name="api_mode"/>
+                <field name="connection_status" widget="badge"
+                       decoration-success="connection_status == 'connected'"
+                       decoration-danger="connection_status == 'failed'"
+                       decoration-info="connection_status == 'not_tested'"/>
+                <field name="last_connection"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_tra_lite_config" model="ir.actions.act_window">
+        <field name="name">TRA Lite Configuration</field>
+        <field name="res_model">tra.lite.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

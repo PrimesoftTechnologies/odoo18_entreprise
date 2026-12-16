@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="primesoft_lite_tra.Dashboard">
+        <div class="o_tra_lite_dashboard h-100 overflow-auto p-3 p-lg-4" t-if="state.data">
+            <div class="o_tl_container">
+
+                <!-- Header -->
+                <div class="o_tl_header mb-4">
+                    <div class="o_tl_header_left">
+                        <h3 class="o_tl_title mb-1">TRA Receipts</h3>
+                        <small class="o_tl_subtitle d-block">
+                            Welcome back. Here is how your TRA fiscal reporting is doing. ·
+                            <t t-esc="state.data.connection.mode"/> ·
+                            Invoices: <t t-esc="state.data.connection.auto ? 'automatic' : 'manual'"/> ·
+                            Go-live <t t-esc="state.data.connection.go_live"/>
+                        </small>
+                    </div>
+                    <div class="o_tl_header_actions" t-if="state.data.can_operate">
+                        <select class="o_tl_select o_tl_header_select" t-model="state.receiptLimit" t-on-change="() => this.applyReceiptFilter()" title="Receipt Limit">
+                            <option t-att-value="10">Last 10 Receipts</option>
+                            <option t-att-value="25">Last 25 Receipts</option>
+                            <option t-att-value="50">Last 50 Receipts</option>
+                        </select>
+                        <button type="button" class="o_tl_btn_light" t-on-click="() => this.openAction('primesoft_lite_tra.action_tra_lite_periodic_wizard')">
+                            <i class="fa fa-calendar me-1"/>Periodic Report
+                        </button>
+                        <button type="button" class="o_tl_btn_light" t-on-click="() => this.openAction('primesoft_lite_tra.action_tra_lite_zreport_wizard')">
+                            <i class="fa fa-file-text-o me-1"/>Sync Z-Reports
+                        </button>
+                        <button type="button" class="o_tl_btn_primary" t-on-click="() => this.sync()" t-att-disabled="state.syncing" title="Refresh &amp; Sync">
+                            <i class="fa fa-refresh me-1" t-att-class="{'fa-spin': state.syncing}"/>
+                            <span t-esc="state.syncing ? 'Syncing…' : 'Refresh'"/>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Alerts -->
+                <div t-if="state.syncError" class="alert alert-danger o_tl_alert" role="alert"><t t-esc="state.syncError"/></div>
+                <div t-if="!state.data.connection.configured" class="alert alert-warning o_tl_alert" role="alert">
+                    No TRA Lite configuration found. Open Configuration &gt; API Settings.
+                </div>
+                <div t-if="state.data.connection.status === 'failed'" class="alert alert-danger o_tl_alert" role="alert">
+                    The last connection test failed. Check the API Settings.
+                </div>
+
+                <!-- Row 1: 4 KPI Cards (Read-Only) -->
+                <div class="row g-3 mb-3">
+                    <div class="col-12 col-sm-6 col-xl-3" t-foreach="kpis" t-as="kpi" t-key="kpi_index">
+                        <div class="o_tl_card o_tl_kpi o_tl_kpi_readonly w-100 h-100 text-start">
+                            <div class="o_tl_kpi_top">
+                                <span class="o_tl_kpi_label"><t t-esc="kpi.label"/></span>
+                                <span t-attf-class="o_tl_icon o_tl_tone_#{kpi.tone}">
+                                    <i t-attf-class="fa #{kpi.icon}"/>
+                                </span>
+                            </div>
+                            <div class="o_tl_kpi_value">
+                                <t t-esc="kpi.value"/><small t-if="kpi.currency" class="o_tl_cur">TZS</small>
+                            </div>
+                            <div class="o_tl_kpi_hint">
+                                <span class="o_tl_dash_mark">—</span> <t t-esc="kpi.hint"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 2: Fiscal Reports | Receipts by Status -->
+                <div class="row g-3 mb-3">
+                    <!-- Left: Latest Z-Report & Periodic -->
+                    <div class="col-12 col-xl-6">
+                        <div class="o_tl_card o_tl_panel h-100 d-flex flex-column">
+                            <div class="o_tl_panel_head">
+                                <span class="o_tl_panel_title">Fiscal Reports</span>
+                                <span class="o_tl_panel_sub">latest synced</span>
+                            </div>
+
+                            <div class="o_tl_activity_item mb-3">
+                                <div class="o_tl_activity_badge">Z</div>
+                                <div class="min-w-0 flex-grow-1">
+                                    <div class="fw-semibold text-truncate">
+                                        Latest Z-Report:
+                                        <a t-if="state.data.zreport.date" href="#" class="o_tl_action_link"
+                                           t-on-click.prevent="() => this.openAction('primesoft_lite_tra.action_tra_lite_zreport')">
+                                            <t t-esc="state.data.zreport.number || state.data.zreport.date"/>
+                                        </a>
+                                        <span t-else="" class="o_tl_muted">none yet</span>
+                                    </div>
+                                    <small class="o_tl_muted">Daily Z-Report closing</small>
+                                </div>
+                                <span class="o_tl_tag_pill"><t t-esc="state.data.zreport.date || 'Pending'"/></span>
+                            </div>
+
+                            <div class="o_tl_activity_item">
+                                <div class="o_tl_activity_badge o_tl_activity_badge_alt">P</div>
+                                <div class="min-w-0 flex-grow-1">
+                                    <div class="fw-semibold text-truncate">
+                                        Latest Periodic:
+                                        <a t-if="state.data.periodic.range" href="#" class="o_tl_action_link"
+                                           t-on-click.prevent="() => this.openAction('primesoft_lite_tra.action_tra_lite_periodic')">
+                                            <t t-esc="state.data.periodic.range"/>
+                                        </a>
+                                        <span t-else="" class="o_tl_muted">none yet</span>
+                                    </div>
+                                    <small class="o_tl_muted">Periodic range report</small>
+                                </div>
+                                <span class="o_tl_tag_pill"><t t-esc="state.data.periodic.range ? 'Synced' : 'None'"/></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Receipts by Status Chart -->
+                    <div class="col-12 col-xl-6">
+                        <div class="o_tl_card o_tl_panel h-100 d-flex flex-column">
+                            <div class="o_tl_panel_head">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="o_tl_panel_title">Receipts by Status</span>
+                                    <span class="o_tl_legend_item"><i class="o_tl_dot_green"/>Success</span>
+                                    <span class="o_tl_legend_item"><i class="o_tl_dot_orange"/>Pending</span>
+                                </div>
+                                <span class="o_tl_panel_sub">click to filter</span>
+                            </div>
+
+                            <div class="o_tl_vchart_wrap o_tl_vchart_compact mt-auto">
+                                <div class="o_tl_vchart_yaxis o_tl_mono">
+                                    <span><t t-esc="statusChartMax"/></span>
+                                    <span><t t-esc="Math.round(statusChartMax * 0.5)"/></span>
+                                    <span>0</span>
+                                </div>
+
+                                <div class="o_tl_vchart_plot">
+                                    <div class="o_tl_vchart_grid">
+                                        <span class="o_tl_vchart_line"/>
+                                        <span class="o_tl_vchart_line"/>
+                                        <span class="o_tl_vchart_line o_tl_vchart_line_base"/>
+                                    </div>
+
+                                    <div class="o_tl_vchart_bars">
+                                        <button type="button"
+                                                class="o_tl_vbar_col"
+                                                t-foreach="statusChartData" t-as="bar" t-key="bar.key"
+                                                t-att-title="bar.label + ': ' + bar.count"
+                                                t-on-click="() => this.selectStatusFilter(bar.key)">
+                                            <span class="o_tl_vbar_val o_tl_mono"><t t-esc="bar.count"/></span>
+                                            <span class="o_tl_vbar_rect"
+                                                  t-att-class="state.receiptStatus === bar.key ? 'o_tl_vbar_active' : ''"
+                                                  t-attf-style="height: #{bar.percent}%;"/>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="o_tl_vchart_xaxis mt-2">
+                                <span class="o_tl_vbar_label text-truncate"
+                                      t-foreach="statusChartData" t-as="bar" t-key="bar.key">
+                                    <t t-esc="bar.shortLabel"/>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Row 3 (Mwisho Kabisa): Recent Receipts Search, Filter & List -->
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="o_tl_card o_tl_panel d-flex flex-column">
+                            <div class="o_tl_panel_head">
+                                <span class="o_tl_panel_title">Recent Receipts</span>
+                                <a href="#" class="o_tl_action_link" t-on-click.prevent="() => this.openAction('primesoft_lite_tra.action_tra_lite_receipt')">
+                                    View All →
+                                </a>
+                            </div>
+
+                            <form class="d-flex flex-wrap gap-2 mb-2" t-on-submit.prevent="() => this.applyReceiptFilter()">
+                                <div class="o_tl_search_box flex-grow-1">
+                                    <i class="fa fa-search o_tl_search_icon"/>
+                                    <input type="text"
+                                           class="o_tl_input"
+                                           placeholder="Search receipt or invoice..."
+                                           t-model="state.receiptSearch"/>
+                                </div>
+                                <select class="o_tl_select" t-model="state.receiptStatus" t-on-change="() => this.applyReceiptFilter()">
+                                    <option value="all">All</option>
+                                    <option value="success">Success</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="failed">Failed</option>
+                                </select>
+                                <button type="submit" class="o_tl_btn_sm" t-att-disabled="state.receiptsLoading">Go</button>
+                                <button type="button"
+                                        class="o_tl_btn_sm"
+                                        t-if="state.receiptSearch || state.receiptStatus !== 'all'"
+                                        t-on-click="() => this.resetReceiptFilter()">
+                                    Reset
+                                </button>
+                            </form>
+
+                            <div class="table-responsive">
+                                <table class="o_tl_table o_tl_compact_table">
+                                    <thead>
+                                        <tr>
+                                            <th>NO</th>
+                                            <th>DATE</th>
+                                            <th class="text-end">AMOUNT</th>
+                                            <th>STATUS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr t-if="state.receiptsLoading">
+                                            <td colspan="4" class="text-center py-3 o_tl_muted">Loading…</td>
+                                        </tr>
+                                        <tr t-elif="!state.receipts.length">
+                                            <td colspan="4" class="text-center py-3 o_tl_muted">No receipts found.</td>
+                                        </tr>
+                                        <tr t-else="" t-foreach="state.receipts" t-as="rec" t-key="rec.id"
+                                            class="o_tl_clickable_row" t-on-click="() => this.openReceipt(rec.id)">
+                                            <td class="o_tl_mono fw-semibold"><t t-esc="fieldValue(rec, 'receipt_number') || '—'"/></td>
+                                            <td class="o_tl_mono"><t t-esc="fieldValue(rec, 'date') || '—'"/></td>
+                                            <td class="text-end o_tl_mono"><t t-esc="money(fieldValue(rec, 'amount'))"/></td>
+                                            <td>
+                                                <t t-set="recStatus" t-value="fieldValue(rec, 'status') || 'unknown'"/>
+                                                <span t-attf-class="o_tl_pill_#{recStatus === 'success' ? 'success' : (recStatus === 'failed' ? 'danger' : 'warning')}">
+                                                    <t t-esc="recStatus"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </t>
+
+</templates>

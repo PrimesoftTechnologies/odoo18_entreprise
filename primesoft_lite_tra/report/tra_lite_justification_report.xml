@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_tra_lite_justification" model="ir.actions.report">
+        <field name="name">TRA Replacement Justification</field>
+        <field name="model">tra.lite.receipt</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">primesoft_lite_tra.report_tra_lite_justification_document</field>
+        <field name="report_file">primesoft_lite_tra.report_tra_lite_justification_document</field>
+        <field name="print_report_name">'TRA Justification - %s' % (object.receipt_number or object.trader_invoice_no or object.id)</field>
+        <field name="binding_model_id" ref="model_tra_lite_receipt"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_tra_lite_justification_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="company" t-value="o.company_id or res_company"/>
+                <t t-set="correct_rct" t-value="o.replacement_receipt_id"/>
+                <t t-set="curr_name" t-value="(o.currency_id and o.currency_id.name) or (company.currency_id and company.currency_id.name) or 'TZS'"/>
+
+                <t t-set="wrong_total" t-value="o.total_amount or 0.0"/>
+                <t t-set="wrong_vat" t-value="o.total_vat or 0.0"/>
+                <t t-set="wrong_excl" t-value="wrong_total - wrong_vat"/>
+
+                <t t-set="correct_total" t-value="(correct_rct.total_amount or 0.0) if correct_rct else 0.0"/>
+                <t t-set="correct_vat" t-value="(correct_rct.total_vat or 0.0) if correct_rct else 0.0"/>
+                <t t-set="correct_excl" t-value="correct_total - correct_vat"/>
+
+                <t t-set="diff_vat" t-value="(correct_vat - wrong_vat) if correct_rct else -wrong_vat"/>
+                <t t-set="diff_total" t-value="(correct_total - wrong_total) if correct_rct else -wrong_total"/>
+
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-size: 13px; color: #1f2937; line-height: 1.5;">
+                        <!-- Top 3-Column TRA / Document Header -->
+                        <table class="table table-sm table-bordered mb-3" style="font-size: 12.5px; table-layout: fixed; width: 100%;">
+                            <tbody>
+                                <tr>
+                                    <td class="text-muted" style="width: 13%;">Taxpayer</td>
+                                    <td class="fw-semibold" style="width: 20%;"><span t-field="company.name"/></td>
+                                    <td class="text-muted" style="width: 13%;">EFD serial</td>
+                                    <td class="fw-semibold" style="width: 20%;"><span t-field="o.efd_serial"/></td>
+                                    <td class="text-muted" style="width: 13%;">Document</td>
+                                    <td class="fw-semibold" style="width: 21%;">
+                                        <span t-esc="(o.move_id and o.move_id.name) or o.trader_invoice_no or ''"/>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">TIN</td>
+                                    <td class="fw-semibold"><span t-field="company.vat"/></td>
+                                    <td class="text-muted">VRN</td>
+                                    <td class="fw-semibold"><span t-field="company.company_registry"/></td>
+                                    <td class="text-muted">Tax office</td>
+                                    <td class="fw-semibold">
+                                        <span t-esc="(company.state_id and company.state_id.name) or company.city or ''"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Title & Legal Notice -->
+                        <h3 class="fw-bold mb-2" style="color: #111827; font-size: 20px;">
+                            Justification for Replacement of TRA EFD Receipt
+                        </h3>
+                        <p class="mb-3" style="color: #374151; font-size: 13px;">
+                            TRA EFD receipt <strong t-esc="o.receipt_number or o.trader_invoice_no or ''"/> was issued with an error.
+                            A fiscal receipt cannot be cancelled, so it remains recorded at TRA.
+                            <t t-if="correct_rct">
+                                It is replaced by the correct receipt below,
+                                <strong t-esc="correct_rct.receipt_number or correct_rct.trader_invoice_no or ''"/>.
+                            </t>
+                        </p>
+
+                        <!-- SIDE-BY-SIDE TABLE: LEFT = WRONG RECEIPT, RIGHT = CORRECT RECEIPT -->
+                        <table style="width: 100%; table-layout: fixed; border-collapse: collapse;" class="mb-4">
+                            <tr>
+                                <!-- LEFT CELL: WRONG RECEIPT -->
+                                <td style="width: 50%; vertical-align: top; padding-right: 12px; border-right: 1px solid #d1d5db;">
+                                    <div class="fw-bold mb-2 pb-1" style="border-bottom: 1px solid #9ca3af; color: #111827; font-size: 13.5px;">
+                                        Wrong receipt (replaced)
+                                    </div>
+                                    <table class="table table-sm table-borderless mb-3" style="font-size: 12px; width: 100%;">
+                                        <tr>
+                                            <td class="text-muted py-1" style="width: 42%;">Receipt No.</td>
+                                            <td class="py-1 fw-semibold"><span t-field="o.receipt_number"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted py-1">Reference</td>
+                                            <td class="py-1"><span t-field="o.trader_invoice_no"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted py-1">Date and time</td>
+                                            <td class="py-1"><span t-esc="o.receipt_datetime or o.receipt_date or ''"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted py-1">Z Number</td>
+                                            <td class="py-1">
+                                                <span t-esc="(o.receipt_date and o.receipt_date.strftime('%Y%m%d')) or ''"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted py-1">Verification code</td>
+                                            <td class="py-1 fw-semibold"><span t-field="o.verification_code"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted py-1">Customer</td>
+                                            <td class="py-1"><span t-field="o.customer_name"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted py-1">Telephone</td>
+                                            <td class="py-1"><span t-field="o.customer_phone"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted py-1">Payment</td>
+                                            <td class="py-1"><span t-field="o.payment_type"/></td>
+                                        </tr>
+                                    </table>
+
+                                    <table class="table table-sm table-bordered mb-3" style="font-size: 12px; width: 100%;">
+                                        <thead>
+                                            <tr style="background-color: #f9fafb;">
+                                                <th>Description</th>
+                                                <th class="text-end" style="width: 15%;">Qty</th>
+                                                <th class="text-end" style="width: 21%;">VAT</th>
+                                                <th class="text-end" style="width: 24%;">Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="o.item_ids" t-as="line">
+                                                <tr>
+                                                    <td><span t-field="line.name"/></td>
+                                                    <td class="text-end"><span t-esc="'{:,.1f}'.format(line.qty or 0.0)"/></td>
+                                                    <td class="text-end"><span t-esc="'{:,.2f}'.format(line.tax or 0.0)"/></td>
+                                                    <td class="text-end"><span t-esc="'{:,.2f}'.format(line.amount or 0.0)"/></td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+
+                                    <table class="table table-sm table-borderless mb-0" style="font-size: 12.5px; width: 100%;">
+                                        <tr>
+                                            <td class="text-muted py-1">Total excl. VAT</td>
+                                            <td class="text-end py-1"><span t-esc="'{:,.2f}'.format(wrong_excl)"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-muted py-1">VAT</td>
+                                            <td class="text-end py-1"><span t-esc="'{:,.2f}'.format(wrong_vat)"/></td>
+                                        </tr>
+                                        <tr class="fw-bold" style="border-top: 1px solid #d1d5db; font-size: 13px;">
+                                            <td class="pt-1">Total incl. VAT</td>
+                                            <td class="text-end pt-1"><span t-esc="'{:,.2f}'.format(wrong_total)"/></td>
+                                        </tr>
+                                    </table>
+                                </td>
+
+                                <!-- RIGHT CELL: CORRECT RECEIPT -->
+                                <td style="width: 50%; vertical-align: top; padding-left: 12px;">
+                                    <div class="fw-bold mb-2 pb-1" style="border-bottom: 1px solid #9ca3af; color: #111827; font-size: 13.5px;">
+                                        Correct receipt (replacement)
+                                    </div>
+                                    <t t-if="correct_rct">
+                                        <table class="table table-sm table-borderless mb-3" style="font-size: 12px; width: 100%;">
+                                            <tr>
+                                                <td class="text-muted py-1" style="width: 42%;">Receipt No.</td>
+                                                <td class="py-1 fw-semibold"><span t-field="correct_rct.receipt_number"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted py-1">Reference</td>
+                                                <td class="py-1"><span t-field="correct_rct.trader_invoice_no"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted py-1">Date and time</td>
+                                                <td class="py-1">
+                                                    <span t-esc="correct_rct.receipt_datetime or correct_rct.receipt_date or ''"/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted py-1">Z Number</td>
+                                                <td class="py-1">
+                                                    <span t-esc="(correct_rct.receipt_date and correct_rct.receipt_date.strftime('%Y%m%d')) or ''"/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted py-1">Verification code</td>
+                                                <td class="py-1 fw-semibold"><span t-field="correct_rct.verification_code"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted py-1">Customer</td>
+                                                <td class="py-1"><span t-field="correct_rct.customer_name"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted py-1">Telephone</td>
+                                                <td class="py-1"><span t-field="correct_rct.customer_phone"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted py-1">Payment</td>
+                                                <td class="py-1"><span t-field="correct_rct.payment_type"/></td>
+                                            </tr>
+                                        </table>
+
+                                        <table class="table table-sm table-bordered mb-3" style="font-size: 12px; width: 100%;">
+                                            <thead>
+                                                <tr style="background-color: #f9fafb;">
+                                                    <th>Description</th>
+                                                    <th class="text-end" style="width: 15%;">Qty</th>
+                                                    <th class="text-end" style="width: 21%;">VAT</th>
+                                                    <th class="text-end" style="width: 24%;">Amount</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="correct_rct.item_ids" t-as="cline">
+                                                    <tr>
+                                                        <td><span t-field="cline.name"/></td>
+                                                        <td class="text-end"><span t-esc="'{:,.1f}'.format(cline.qty or 0.0)"/></td>
+                                                        <td class="text-end"><span t-esc="'{:,.2f}'.format(cline.tax or 0.0)"/></td>
+                                                        <td class="text-end"><span t-esc="'{:,.2f}'.format(cline.amount or 0.0)"/></td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+
+                                        <table class="table table-sm table-borderless mb-0" style="font-size: 12.5px; width: 100%;">
+                                            <tr>
+                                                <td class="text-muted py-1">Total excl. VAT</td>
+                                                <td class="text-end py-1"><span t-esc="'{:,.2f}'.format(correct_excl)"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted py-1">VAT</td>
+                                                <td class="text-end py-1"><span t-esc="'{:,.2f}'.format(correct_vat)"/></td>
+                                            </tr>
+                                            <tr class="fw-bold" style="border-top: 1px solid #d1d5db; font-size: 13px;">
+                                                <td class="pt-1">Total incl. VAT</td>
+                                                <td class="text-end pt-1"><span t-esc="'{:,.2f}'.format(correct_total)"/></td>
+                                            </tr>
+                                        </table>
+                                    </t>
+                                    <t t-else="">
+                                        <p class="text-muted" style="font-size: 12.5px;">No replacement receipt issued yet.</p>
+                                    </t>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- DIFFERENCE -->
+                        <div class="fw-bold mb-2 pb-1" style="border-bottom: 1px solid #d1d5db; color: #111827; font-size: 13.5px;">
+                            Difference (correct receipt less wrong receipt)
+                        </div>
+                        <table class="table table-sm table-borderless mb-3" style="max-width: 60%; font-size: 12.5px;">
+                            <tr>
+                                <td class="text-muted py-1">VAT</td>
+                                <td class="text-muted py-1"><span t-esc="curr_name"/></td>
+                                <td class="text-end py-1"><span t-esc="'{:,.2f}'.format(diff_vat)"/></td>
+                            </tr>
+                            <tr class="fw-bold" style="font-size: 13px;">
+                                <td class="py-1">Total incl. VAT</td>
+                                <td class="py-1"><span t-esc="curr_name"/></td>
+                                <td class="text-end py-1"><span t-esc="'{:,.2f}'.format(diff_total)"/></td>
+                            </tr>
+                        </table>
+
+                        <!-- REASON & EXPLANATION -->
+                        <div class="mb-3" style="font-size: 13px;">
+                            <div class="fw-bold">Reason</div>
+                            <div><span t-esc="o.replacement_reason or '-'"/></div>
+                            <div class="mt-1" t-if="o.replacement_explanation">
+                                <span t-field="o.replacement_explanation"/>
+                            </div>
+                        </div>
+
+                        <!-- RECORDED AUDIT LINE -->
+                        <p class="text-muted mb-4" style="font-size: 12.5px;">
+                            Recorded in Odoo by
+                            <strong t-esc="(o.replaced_by_user_id and o.replaced_by_user_id.name) or env.user.name"/>
+                            <t t-if="o.replaced_at">
+                                on <span t-field="o.replaced_at"/>
+                            </t>.
+                        </p>
+
+                        <!-- PREPARED BY / APPROVED BY -->
+                        <table style="width: 100%; table-layout: fixed; page-break-inside: avoid; font-size: 13px;">
+                            <tr>
+                                <td style="width: 50%; vertical-align: top; padding-right: 12px;">
+                                    <div class="fw-bold mb-2">Prepared by:</div>
+                                    <div class="mb-2">Name: ____________________________________</div>
+                                    <div class="mb-2">Signature: ________________________________</div>
+                                    <div>Date: ____________________________________</div>
+                                </td>
+                                <td style="width: 50%; vertical-align: top; padding-left: 12px;">
+                                    <div class="fw-bold mb-2">Approved by:</div>
+                                    <div class="mb-2">Name: ____________________________________</div>
+                                    <div class="mb-2">Signature: ________________________________</div>
+                                    <div>Date: ____________________________________</div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

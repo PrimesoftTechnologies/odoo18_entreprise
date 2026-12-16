@@ -1,0 +1,24 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tra_lite_config_manager,tra.lite.config manager,model_tra_lite_config,account.group_account_manager,1,1,1,1
+access_tra_lite_receipt_manager,tra.lite.receipt manager,model_tra_lite_receipt,account.group_account_manager,1,1,1,1
+access_tra_lite_receipt_readonly,tra.lite.receipt readonly,model_tra_lite_receipt,account.group_account_readonly,1,0,0,0
+access_tra_lite_receipt_invoice,tra.lite.receipt invoice,model_tra_lite_receipt,account.group_account_invoice,1,0,0,0
+access_tra_lite_receipt_item_manager,tra.lite.receipt.item manager,model_tra_lite_receipt_item,account.group_account_manager,1,1,1,1
+access_tra_lite_receipt_item_readonly,tra.lite.receipt.item readonly,model_tra_lite_receipt_item,account.group_account_readonly,1,0,0,0
+access_tra_lite_receipt_item_invoice,tra.lite_receipt.item invoice,model_tra_lite_receipt_item,account.group_account_invoice,1,0,0,0
+access_tra_lite_zreport_manager,tra.lite.zreport manager,model_tra_lite_zreport,account.group_account_manager,1,1,1,1
+access_tra_lite_zreport_readonly,tra.lite.zreport readonly,model_tra_lite_zreport,account.group_account_readonly,1,0,0,0
+access_tra_lite_zreport_invoice,tra.lite.zreport invoice,model_tra_lite_zreport,account.group_account_invoice,1,0,0,0
+access_tra_lite_periodic_manager,tra.lite.periodic.report manager,model_tra_lite_periodic_report,account.group_account_manager,1,1,1,1
+access_tra_lite_periodic_readonly,tra.lite.periodic.report readonly,model_tra_lite_periodic_report,account.group_account_readonly,1,0,0,0
+access_tra_lite_periodic_invoice,tra.lite.periodic.report invoice,model_tra_lite_periodic_report,account.group_account_invoice,1,0,0,0
+access_tra_lite_zreport_wizard_invoice,tra.lite.zreport.wizard invoice,model_tra_lite_zreport_wizard,account.group_account_invoice,1,1,1,0
+access_tra_lite_periodic_wizard_invoice,tra.lite.periodic.wizard invoice,model_tra_lite_periodic_wizard,account.group_account_invoice,1,1,1,0
+access_tra_lite_receipt_invoice_report_readonly,tra.lite.receipt.invoice.report.readonly,model_tra_lite_receipt_invoice_report,account.group_account_readonly,1,0,0,0
+access_tra_lite_receipt_invoice_report_invoice,tra.lite.receipt.invoice.report.invoice,model_tra_lite_receipt_invoice_report,account.group_account_invoice,1,0,0,0
+access_tra_lite_zreport_print_wizard_invoice,tra.lite.zreport.print.wizard invoice,model_tra_lite_zreport_print_wizard,account.group_account_invoice,1,1,1,0
+access_tra_lite_zreport_print_wizard_readonly,tra.lite.zreport.print.wizard readonly,model_tra_lite_zreport_print_wizard,account.group_account_readonly,1,1,1,0
+access_tra_lite_receipt_replace_wizard_manager,tra.lite.receipt.replace.wizard manager,model_tra_lite_receipt_replace_wizard,account.group_account_manager,1,1,1,0
+access_tra_lite_receipt_replace_wizard_invoice,tra.lite.receipt.replace.wizard invoice,model_tra_lite_receipt_replace_wizard,account.group_account_invoice,1,1,1,0
+access_tra_lite_receipt_confirm_wizard_manager,tra.lite.receipt.confirm.wizard manager,model_tra_lite_receipt_confirm_wizard,account.group_account_manager,1,1,1,0
+access_tra_lite_receipt_confirm_wizard_invoice,tra.lite.receipt.confirm.wizard invoice,model_tra_lite_receipt_confirm_wizard,account.group_account_invoice,1,1,1,0

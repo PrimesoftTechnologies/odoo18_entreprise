@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tra_lite_receipt_confirm_wizard_form" model="ir.ui.view">
+        <field name="name">tra.lite.receipt.confirm.wizard.form</field>
+        <field name="model">tra.lite.receipt.confirm.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Confirm TRA Receipt">
+                <field name="currency_id" invisible="1"/>
+                <field name="move_id" invisible="1"/>
+                <div class="alert alert-info" role="alert">
+                    Check these details. Once confirmed, the receipt is issued to TRA and cannot be changed.
+                </div>
+                <group>
+                    <group string="CUSTOMER">
+                        <field name="trader_invoice_no"/>
+                        <field name="customer_name"/>
+                        <field name="customer_id_type"/>
+                        <field name="customer_id"/>
+                        <field name="customer_phone"/>
+                        <field name="partner_id" options="{'no_open': False}"/>
+                    </group>
+                    <group string="AMOUNTS SENT TO TRA">
+                        <field name="line_count"/>
+                        <field name="total_excl_tax"/>
+                        <field name="total_vat"/>
+                        <field name="total_incl_tax" class="fw-bold"/>
+                        <field name="invoice_total"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_confirm_send" type="object" string="Confirm and Send to TRA"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tra_lite_receipt_confirm_wizard" model="ir.actions.act_window">
+        <field name="name">Confirm TRA Receipt</field>
+        <field name="res_model">tra.lite.receipt.confirm.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

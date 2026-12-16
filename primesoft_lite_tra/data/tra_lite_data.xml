@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Placeholders on purpose: nothing can be sent until real credentials are entered -->
+        <record id="tra_lite_config_default" model="tra.lite.config">
+            <field name="name">TRA Lite Configuration</field>
+            <field name="api_base_url">http://5.161.57.127:9030/api/v1</field>
+            <field name="api_username">CHANGE_ME</field>
+            <field name="api_password">CHANGE_ME</field>
+        </record>
+    </data>
+</odoo>

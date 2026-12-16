@@ -1,0 +1,22 @@
+.o_form_sheet {
+    position: relative;
+    overflow: hidden;
+}
+
+.tra_replaced_ribbon {
+    position: absolute;
+    top: 22px;
+    right: -46px;
+    width: 175px;
+    padding: 5px 0;
+    background-color: #d1d5db;
+    color: #1f2937;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-align: center;
+    transform: rotate(45deg);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+    z-index: 10;
+    pointer-events: none;
+}

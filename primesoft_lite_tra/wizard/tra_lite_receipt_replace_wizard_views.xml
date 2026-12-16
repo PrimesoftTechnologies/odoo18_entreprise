@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tra_lite_receipt_replace_wizard_form" model="ir.ui.view">
+        <field name="name">tra.lite.receipt.replace.wizard.form</field>
+        <field name="model">tra.lite.receipt.replace.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Replace TRA Receipt">
+                <div class="o_form_header mb-3">
+                    <h4 class="m-0"><field name="dialog_title" nolabel="1" readonly="1"/></h4>
+                </div>
+                <group>
+                    <group string="WRONG RECEIPT">
+                        <field name="receipt_number"/>
+                        <field name="receipt_date"/>
+                        <field name="customer_name"/>
+                        <field name="total_incl_tax"/>
+                    </group>
+                    <group string="REFERENCES">
+                        <field name="document_name"/>
+                        <field name="sent_under"/>
+                        <field name="new_receipt_reference"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="replacement_mode" widget="radio"/>
+                    <field name="replacement_receipt_id" invisible="replacement_mode != 'other_document'"/>
+                    <field name="reason"/>
+                    <field name="explanation"
+                           placeholder="e.g. Receipt issued with TIN 123456789 instead of the customer's TIN 987654321."/>
+                </group>
+                <div class="text-muted mt-2">
+                    Next: correct the invoice (Reset to Draft, edit, Confirm) or the customer, then click Generate TRA Receipt. The invoice number stays the same.
+                </div>
+                <footer>
+                    <button name="action_mark_as_replaced" type="object" string="Mark as Replaced"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_tra_lite_receipt_replace_wizard" model="ir.actions.act_window">
+        <field name="name">Replace TRA Receipt</field>
+        <field name="res_model">tra.lite.receipt.replace.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_tra_lite_zreport" model="ir.actions.report">
+        <field name="name">TRA Z-Report</field>
+        <field name="model">tra.lite.zreport</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">primesoft_lite_tra.report_tra_lite_zreport_document</field>
+        <field name="report_file">primesoft_lite_tra.report_tra_lite_zreport_document</field>
+        <field name="print_report_name">'TRA Z-Report'</field>
+        <field name="binding_model_id" ref="model_tra_lite_zreport"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+    <template id="report_tra_lite_zreport_document">
+        <t t-call="web.html_container">
+            <t t-set="company" t-value="docs[:1].company_id or res_company"/>
+            <t t-call="web.external_layout">
+                <t t-set="dates" t-value="docs.mapped('report_date')"/>
+                <div class="page">
+                    <h2>TRA Z-Report</h2>
+                    <p t-if="docs[:1].efd_serial"><strong>EFD Serial: </strong><span t-esc="docs[:1].efd_serial"/></p>
+                    <p t-if="dates">
+                        <strong>Period: </strong>
+                        <span t-esc="min(dates)"/>
+                        <t t-if="min(dates) != max(dates)"> to <span t-esc="max(dates)"/></t>
+                    </p>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Z Number</th>
+                                <th class="text-end">Receipts</th>
+                                <th class="text-end">Subtotal</th>
+                                <th class="text-end">VAT</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="docs" t-as="o">
+                                <td><span t-esc="o.report_date"/></td>
+                                <td><span t-esc="o.report_number"/></td>
+                                <td class="text-end"><span t-esc="o.receipts_count"/></td>
+                                <td class="text-end"><span t-esc="'{:,.2f}'.format(o.subtotal)"/></td>
+                                <td class="text-end"><span t-esc="'{:,.2f}'.format(o.vat)"/></td>
+                                <td class="text-end"><span t-esc="'{:,.2f}'.format(o.total)"/></td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2"><strong>Total</strong></td>
+                                <td class="text-end"><strong t-esc="sum(docs.mapped('receipts_count'))"/></td>
+                                <td class="text-end"><strong t-esc="'{:,.2f}'.format(sum(docs.mapped('subtotal')))"/></td>
+                                <td class="text-end"><strong t-esc="'{:,.2f}'.format(sum(docs.mapped('vat')))"/></td>
+                                <td class="text-end"><strong t-esc="'{:,.2f}'.format(sum(docs.mapped('total')))"/></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
