@@ -164,13 +164,12 @@ class TraLiteConfig(models.Model):
             raise (TraLiteUncertainError if is_write else UserError)(error)
 
     def action_test_connection(self):
-        """Ask for today's Z-Reports: a light call that proves URL and credentials work."""
+        """Read the invoice list: a light call that proves URL and credentials work."""
         self.ensure_one()
         check_tralite_access(self.env, 'manage')
         try:
-            # 404 = server reached and login accepted, but no Z-Report exists yet for today
-            self._request('GET', 'zreports', params={'date': str(fields.Date.context_today(self))},
-                          allow_404=True)
+            # Any answer except 401/403 = server reached and login accepted
+            self._request('GET', 'invoices', allow_404=True)
         except UserError as e:
             self.write({'connection_status': 'failed'})
             raise UserError(_('TRA Lite connection failed: %s', e.args[0]))
