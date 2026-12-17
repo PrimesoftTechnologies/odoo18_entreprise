@@ -1,0 +1,56 @@
+from odoo import Command
+from odoo.tests import TransactionCase, tagged
+
+
+@tagged('post_install', '-at_install')
+class TestHelperExport(TransactionCase):
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        if 'sale_helper_ids' not in cls.env['sale.order']._fields:
+            cls.skipTest(cls, 'helper_sales is not installed')
+        cls.helpers = cls.env['sale.helper'].create([{'name': n} for n in ('HG Ann', 'HG Ben', 'HG Cat')])
+        partner = cls.env['res.partner'].create({'name': 'HG Export Customer', 'vat': '123456789'})
+        products = cls.env['product.product'].create([{'name': 'HG P1'}, {'name': 'HG P2'}])
+        common = {
+            'partner_id': partner.id,
+            'driver_ids': [Command.create({'name': 'HG Driver'})],
+            'car_id': cls.env['sale.car'].create({'name': 'HG Car'}).id,
+            'region_id': cls.env['sale.region'].create({'name': 'HG Region'}).id,
+            'business_model_id': cls.env['sale.business.model'].create({'name': 'HG', 'code': 'HGX'}).id,
+        }
+        cls.orders = cls.env['sale.order'].create([
+            {**common, 'sale_helper_ids': [Command.set(cls.helpers.ids)],
+             'order_line': [Command.create({'product_id': p.id}) for p in products]},
+            {**common, 'sale_helper_ids': [Command.set(cls.helpers[:1].ids)]},
+            {**common, 'sale_helper_ids': False},
+        ])
+
+    def _export(self, *columns):
+        return self.orders.with_context(import_compat=False).export_data(list(columns))['datas']
+
+    def test_helpers_in_one_cell(self):
+        names = self.orders.mapped('name')
+        for column in ('sale_helper_ids/display_name', 'sale_helper_ids/name', 'sale_helper_ids'):
+            self.assertEqual(self._export('name', column, 'partner_id/name'), [
+                [names[0], 'HG Ann,HG Ben,HG Cat', 'HG Export Customer'],
+                [names[1], 'HG Ann', 'HG Export Customer'],
+                [names[2], '', 'HG Export Customer'],
+            ])
+
+    def test_helpers_only_column(self):
+        self.assertEqual(
+            self._export('sale_helper_ids/display_name'),
+            [['HG Ann,HG Ben,HG Cat'], ['HG Ann'], ['']])
+
+    def test_with_order_lines(self):
+        """Order lines still get their own rows; helpers stay on the order's first row."""
+        names = self.orders.mapped('name')
+        self.assertEqual(
+            self._export('order_line/product_id/name', 'sale_helper_ids/display_name', 'name'), [
+                ['HG P1', 'HG Ann,HG Ben,HG Cat', names[0]],
+                ['HG P2', '', ''],
+                ['', 'HG Ann', names[1]],
+                ['', '', names[2]],
+            ])
