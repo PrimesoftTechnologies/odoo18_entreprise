@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="helpdesk_ticket_view_form_inherit_portal_employee" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.inherit.portal.employee</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="helpdesk.helpdesk_ticket_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="after">
+                <field name="portal_employee_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
