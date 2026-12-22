@@ -1,0 +1,9 @@
+<odoo>
+    <record id="category_techlink" model="ir.module.category"><field name="name">TechLink</field></record>
+    <record id="group_admin" model="res.groups">
+        <field name="name">TechLink Administrator</field>
+        <field name="category_id" ref="category_techlink"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_notification,notification admin,model_techlink_notification,group_admin,1,1,1,1
+access_activity,activity admin,model_techlink_activity,group_admin,1,1,1,1
+access_settings,settings admin,model_techlink_settings,group_admin,1,1,1,1
+access_project,project admin,model_techlink_project,group_admin,1,1,1,1
+access_proposal,proposal admin,model_techlink_proposal,group_admin,1,1,1,1
+access_lead,lead admin,model_techlink_lead,group_admin,1,1,1,1
+access_client,client admin,model_techlink_client,group_admin,1,1,1,1
+access_staff,staff admin,model_techlink_staff,group_admin,1,1,1,1
+access_plan,plan admin,model_techlink_plan,group_admin,1,1,1,1
+access_subscription,subscription admin,model_techlink_subscription,group_admin,1,1,1,1
+access_payment,payment admin,model_techlink_payment,group_admin,1,1,1,1
+access_token,token system,model_techlink_token,base.group_system,1,0,0,1
+access_reset_code,reset_code system,model_techlink_reset_code,base.group_system,1,0,0,1
+access_security_question,security_question system,model_techlink_security_question,base.group_system,1,0,0,1

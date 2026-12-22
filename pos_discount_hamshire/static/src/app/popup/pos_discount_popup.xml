@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="pos_discount_hamshire.PosDiscountPopup">
+        <Dialog title="props.title or 'Discount'" size="'md'">
+            <div t-if="props.productName" class="fs-5 fw-bold mb-3" t-esc="props.productName"/>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <label class="fw-bold mb-0">Discount</label>
+                <input type="number" min="0" step="any" inputmode="decimal"
+                       class="form-control w-50" t-ref="input"
+                       t-model="state.value"
+                       t-on-keydown="onKeydown"/>
+                <span class="fw-bold" t-esc="suffix"/>
+            </div>
+            <div t-if="state.error" class="text-danger mt-3" t-esc="state.error"/>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary" t-on-click="confirm">Apply</button>
+                <button class="btn btn-secondary" t-on-click="discard">Discard</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>
