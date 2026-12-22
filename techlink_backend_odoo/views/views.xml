@@ -77,7 +77,7 @@
 <record id="action_settings" model="ir.actions.act_window"><field name="name">Settings</field><field name="res_model">techlink.settings</field><field name="view_mode">list,form</field><field name="search_view_id" ref="settings_search"/></record>
 <record id="action_settings_list" model="ir.actions.act_window.view"><field name="sequence">1</field><field name="view_mode">list</field><field name="view_id" ref="settings_list"/><field name="act_window_id" ref="action_settings"/></record>
 <record id="action_settings_form" model="ir.actions.act_window.view"><field name="sequence">2</field><field name="view_mode">form</field><field name="view_id" ref="settings_form"/><field name="act_window_id" ref="action_settings"/></record>
-<menuitem id="menu_root" name="TechLink" groups="group_admin" sequence="5"/>
+<menuitem id="menu_root" name="Home" groups="group_admin" sequence="5"/>
 <menuitem id="menu_users" name="Users" parent="menu_root" sequence="0"/>
 <menuitem id="menu_item_providers" parent="menu_users" action="action_providers" sequence="0"/>
 <menuitem id="menu_item_clients_biz" parent="menu_users" action="action_clients_biz" sequence="1"/>
