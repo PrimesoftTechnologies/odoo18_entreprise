@@ -42,7 +42,17 @@ class AccountMove(models.Model):
     def _tralite_ref(self):
         """The invoice number as the provider's URLs need it: no slashes."""
         self.ensure_one()
-        return (self.name or '').replace('/', '-')
+        # The provider returns the OLD receipt when a reference is repeated. Invoice numbers can be
+        # reused (deleted invoice, reset sequence), so add the database id, which is not reused.
+        base = '%s-%s' % ((self.name or '').replace('/', '-'), self.id)
+        Receipt = self.env['tra.lite.receipt'].sudo()
+        ref, number = base, 0
+        while Receipt.search_count([('company_id', '=', self.company_id.id),
+                                    ('trader_invoice_no', '=', ref),
+                                    ('status', '!=', 'failed')]):
+            number += 1
+            ref = '%s-R%s' % (base, number)
+        return ref
 
     def _tralite_lines(self):
         """Receipt items: gross amounts (tax included), one tax letter per line."""
@@ -209,6 +219,17 @@ class AccountMove(models.Model):
             values.update({'status': 'failed', 'error_message': str(e)})
         else:
             values.update(Receipt._parse_response(response))
+
+        # Never attach another invoice's fiscal receipt to this one
+        code = values.get('verification_code')
+        if code and Receipt.search_count([('verification_code', '=', code), ('move_id', '!=', self.id),
+                                          ('company_id', '=', self.company_id.id)]):
+            values.update({
+                'status': 'failed',
+                'error_message': _('The provider returned the receipt of another invoice (code %s).', code),
+                'verification_code': False, 'receipt_number': False, 'remote_id': False,
+                'verify_link': False, 'qr_code_image': False,
+            })
 
         previous_receipts = Receipt.search([('move_id', '=', self.id), ('is_latest', '=', True)])
         receipt = Receipt.create(values)
